@@ -72,6 +72,98 @@ RSpec.describe 'Api::V1::Auth::Users', type: :request do
     end
   end
 
+  describe 'POST /api/v1/auth/google/login' do
+    let!(:user) { create(:user, email: 'taro@example.com', tenant: tenant_a) }
+
+    before(:each) do
+      allow(GoogleIdTokenVerifier).to receive(:verify!).with('valid-credential').and_return('taro@example.com')
+    end
+
+    context '登録済みの受講生が自分のスクールでログインした場合' do
+      it 'トークンとユーザー情報を返す' do
+        post '/api/v1/auth/google/login', params: { credential: 'valid-credential', tenant_id: tenant_a.id }
+
+        expect(response).to have_http_status(:ok)
+        body = JSON.parse(response.body)
+        expect(JwtHelper.decode(body['token'])).to include('id' => user.id, 'role' => 'user')
+        expect(body['user']['email']).to eq(user.email)
+      end
+    end
+
+    context '別のスクールの tenant_id でログインした場合' do
+      it '404 とアカウント登録のメッセージを返す' do
+        post '/api/v1/auth/google/login', params: { credential: 'valid-credential', tenant_id: tenant_b.id }
+
+        expect(response).to have_http_status(:not_found)
+        expect(JSON.parse(response.body)['error']).to eq('アカウント登録をしてください')
+      end
+    end
+
+    context 'tenant_id を指定しない場合' do
+      it '404 を返す' do
+        post '/api/v1/auth/google/login', params: { credential: 'valid-credential' }
+
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context 'Google のメールに当たる受講生がいない場合' do
+      before(:each) do
+        allow(GoogleIdTokenVerifier).to receive(:verify!).and_return('nobody@example.com')
+      end
+
+      it '404 を返し、受講生を作らない' do
+        expect {
+          post '/api/v1/auth/google/login', params: { credential: 'valid-credential', tenant_id: tenant_a.id }
+        }.not_to change(User, :count)
+
+        expect(response).to have_http_status(:not_found)
+        expect(JSON.parse(response.body)['error']).to eq('アカウント登録をしてください')
+      end
+    end
+
+    context '解約済みの受講生の場合' do
+      it '403 と解約のメッセージを返し、トークンは返さない' do
+        user.update!(cancelled_at: Time.current)
+
+        post '/api/v1/auth/google/login', params: { credential: 'valid-credential', tenant_id: tenant_a.id }
+
+        expect(response).to have_http_status(:forbidden)
+        body = JSON.parse(response.body)
+        expect(body['error']).to eq('このアカウントは解約されています')
+        expect(body['token']).to be_nil
+      end
+    end
+
+    context 'ID トークンの検証に失敗した場合' do
+      before(:each) do
+        allow(GoogleIdTokenVerifier).to receive(:verify!).and_raise(GoogleIdTokenVerifier::InvalidTokenError)
+      end
+
+      it '401 と認証失敗のメッセージを返す' do
+        post '/api/v1/auth/google/login', params: { credential: 'broken-credential', tenant_id: tenant_a.id }
+
+        expect(response).to have_http_status(:unauthorized)
+        body = JSON.parse(response.body)
+        expect(body['error']).to eq('Google での認証に失敗しました')
+        expect(body['token']).to be_nil
+      end
+    end
+
+    context 'Google のメールアドレスが確認されていない場合' do
+      before(:each) do
+        allow(GoogleIdTokenVerifier).to receive(:verify!).and_raise(GoogleIdTokenVerifier::UnverifiedEmailError)
+      end
+
+      it '401 とメール未確認のメッセージを返す' do
+        post '/api/v1/auth/google/login', params: { credential: 'valid-credential', tenant_id: tenant_a.id }
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(JSON.parse(response.body)['error']).to eq('Google のメールアドレスが確認されていません')
+      end
+    end
+  end
+
   describe 'POST /api/v1/auth/signup' do
     context '有効な tenant_id を指定した場合' do
       it 'ユーザーを作成し、指定した tenant に紐付ける' do
