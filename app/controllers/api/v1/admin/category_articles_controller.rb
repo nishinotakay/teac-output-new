@@ -12,7 +12,7 @@ class Api::V1::Admin::CategoryArticlesController < Api::V1::BaseController
     ActiveRecord::Base.transaction do
       article_ids.each do |article_id|
         # 1つでも失敗して例外が出ると、すべてロールバックされる
-        article = Article.find(article_id)
+        article = Article.where(article_type: 'e-learning').find(article_id)
         category.article_categories.create!(article: article)
       end
     end
@@ -24,6 +24,7 @@ class Api::V1::Admin::CategoryArticlesController < Api::V1::BaseController
 
     # このカテゴリーにまだ紐付いていない記事
     available_articles = Article
+                         .where(article_type: 'e-learning')
                          .where.not(id: category.articles.select(:id))
                          .includes(:user, :admin)
                          .order(:id)
@@ -41,8 +42,6 @@ class Api::V1::Admin::CategoryArticlesController < Api::V1::BaseController
           id: article.id.to_s,
           title: article.title,
           author: article.poster_name.to_s,
-          content: article.content.to_s,
-          tenant_id: article.tenant_id
         }
       end,
       availableArticles: available_articles.map do |article|
@@ -50,8 +49,6 @@ class Api::V1::Admin::CategoryArticlesController < Api::V1::BaseController
           id: article.id.to_s,
           title: article.title,
           author: article.poster_name.to_s,
-          content: article.content.to_s,
-          tenant_id: article.tenant_id
         }
       end
     }, status: :created

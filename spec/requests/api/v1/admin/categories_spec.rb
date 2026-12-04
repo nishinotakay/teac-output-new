@@ -67,6 +67,30 @@ RSpec.describe 'カテゴリー管理API', type: :request do
       expect(saved_category).to have_attributes(name: '応用文法', course_id: course.id, tenant_id: tenant.id)
     end
 
+    it '同一コースに同名カテゴリーを作成せず422を返す（前後空白も除去する）' do
+      expect {
+        post collection_path, params: { name: '  基本文法  ' }, headers: headers, as: :json
+      }.not_to change(Category.unscoped, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response_json['errors']).to be_an(Array)
+      expect(response_json['errors']).not_to be_empty
+      expect(category.reload.name).to eq('基本文法')
+    end
+
+    it '同一テナントでも別コースなら同名カテゴリーを作成できる' do
+      another_course = create(:course, tenant: tenant)
+
+      expect {
+        post "/api/v1/admin/courses/#{another_course.id}/categories",
+          params: { name: '基本文法' }, headers: headers, as: :json
+      }.to change(Category.unscoped, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      saved_category = Category.unscoped.find(response_json.fetch('category').fetch('id'))
+      expect(saved_category).to have_attributes(name: '基本文法', course_id: another_course.id, tenant_id: tenant.id)
+    end
+
     it 'bodyのcourse_idとtenant_idではURLの所属を上書きできない' do
       post collection_path,
         params: { name: '所属確認', course_id: other_course.id, tenant_id: other_tenant.id },
@@ -118,6 +142,18 @@ RSpec.describe 'カテゴリー管理API', type: :request do
         expect(response_json['errors']).not_to be_empty
         expect(category.reload.name).to eq('基本文法')
       end
+    end
+
+    it '同一コースの別カテゴリーと同名への変更は422で元の名前を保持する' do
+      existing_category = create(:category, course: course, tenant: tenant, name: '応用文法')
+
+      patch member_path, params: { name: '  応用文法  ' }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response_json['errors']).to be_an(Array)
+      expect(response_json['errors']).not_to be_empty
+      expect(category.reload.name).to eq('基本文法')
+      expect(existing_category.reload.name).to eq('応用文法')
     end
 
     it '同一テナントの別コースのカテゴリーは404で変更しない' do

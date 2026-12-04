@@ -30,18 +30,41 @@ RSpec.describe 'カテゴリー削除API', type: :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
-  it '記事付きカテゴリーの削除は対象の紐付けだけを消し、記事・別カテゴリー・コースを残す' do
+  it '記事付きカテゴリーは422で削除せず、記事・紐付け・別カテゴリー・コースを残す' do
     other_category = create(:category, course: course, tenant: admin.tenant, name: '残す')
     article = create(:article, admin: admin, tenant: admin.tenant, article_type: 'normal')
     target_link = ArticleCategory.create!(category: category, article: article)
     remaining_link = ArticleCategory.create!(category: other_category, article: article)
 
-    expect { delete path, headers: headers }.to change(Category.unscoped, :count).by(-1)
+    expect { delete path, headers: headers }.not_to change(Category.unscoped, :count)
 
-    expect(response).to have_http_status(:no_content)
-    expect(ArticleCategory.exists?(target_link.id)).to eq(false)
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(JSON.parse(response.body)['errors']).not_to be_empty
+    expect(category.reload.name).to eq('削除対象')
+    expect(target_link.reload.article_id).to eq(article.id)
     expect(remaining_link.reload).to have_attributes(category_id: other_category.id, article_id: article.id)
     expect(article.reload.admin_id).to eq(admin.id)
+    expect(other_category.reload.name).to eq('残す')
+    expect(course.reload.tenant_id).to eq(admin.tenant_id)
+  end
+
+  it '記事の紐付けを解除した後はカテゴリーを削除でき、記事本体と別の紐付けを残す' do
+    other_category = create(:category, course: course, tenant: admin.tenant, name: '残す')
+    article = create(:article, admin: admin, tenant: admin.tenant, article_type: 'normal')
+    target_link = create(:article_category, category: category, article: article)
+    remaining_link = create(:article_category, category: other_category, article: article)
+
+    expect {
+      delete "/api/v1/admin/categories/#{category.id}/articles/#{article.id}", headers: headers
+    }.to change(ArticleCategory, :count).by(-1)
+    expect(response).to have_http_status(:no_content)
+    expect(ArticleCategory.exists?(target_link.id)).to eq(false)
+
+    expect { delete path, headers: headers }.to change(Category.unscoped, :count).by(-1)
+    expect(response).to have_http_status(:no_content)
+    expect(Category.unscoped.exists?(category.id)).to eq(false)
+    expect(article.reload.admin_id).to eq(admin.id)
+    expect(remaining_link.reload.category_id).to eq(other_category.id)
     expect(other_category.reload.name).to eq('残す')
     expect(course.reload.tenant_id).to eq(admin.tenant_id)
   end

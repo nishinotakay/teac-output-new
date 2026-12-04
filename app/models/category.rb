@@ -8,12 +8,15 @@ class Category < ApplicationRecord
 
   default_scope { in_current_tenant }
 
-  has_many :article_categories, dependent: :destroy
+  has_many :article_categories, dependent: :restrict_with_error
   has_many :articles, through: :article_categories
 
   before_validation :strip_name
 
-  validates :name, presence: true, length: { maximum: 255 }
+  validates :name,
+          presence: true,
+          length: { maximum: 255 },
+          uniqueness: { scope: :course_id }
 
   private
 

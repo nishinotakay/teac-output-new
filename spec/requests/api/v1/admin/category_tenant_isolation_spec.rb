@@ -17,10 +17,10 @@ RSpec.describe 'カテゴリー記事管理のテナント分離', type: :reques
   let!(:course_two) { create(:course, tenant: tenant_two) }
   let!(:category_one) { create(:category, course: course_one, tenant: tenant_one) }
   let!(:category_two) { create(:category, course: course_two, tenant: tenant_two) }
-  let!(:linked_one) { create(:article, admin: admin_one, article_type: 'normal') }
-  let!(:available_one) { create(:article, admin: admin_one, article_type: 'normal') }
-  let!(:linked_two) { create(:article, admin: admin_two, article_type: 'normal') }
-  let!(:available_two) { create(:article, admin: admin_two, article_type: 'normal') }
+  let!(:linked_one) { create(:article, admin: admin_one, article_type: 'e-learning') }
+  let!(:available_one) { create(:article, admin: admin_one, article_type: 'e-learning') }
+  let!(:linked_two) { create(:article, admin: admin_two, article_type: 'e-learning') }
+  let!(:available_two) { create(:article, admin: admin_two, article_type: 'e-learning') }
   let!(:link_one) { ArticleCategory.create!(category: category_one, article: linked_one) }
   let!(:link_two) { ArticleCategory.create!(category: category_two, article: linked_two) }
   let(:headers) do
@@ -42,7 +42,9 @@ RSpec.describe 'カテゴリー記事管理のテナント分離', type: :reques
     expect(response_json['linkedArticles'].map { |a| a['id'] }).to eq([linked_one.id.to_s])
     expect(response_json['availableArticles'].map { |a| a['id'] }).to eq([available_one.id.to_s])
     articles = response_json.values_at('linkedArticles', 'availableArticles').flatten
-    expect(articles.map { |a| a['tenant_id'] }.uniq).to eq([tenant_one.id])
+    returned_article_ids = articles.map { |article| article['id'] }
+    returned_tenant_ids = Article.unscoped.where(id: returned_article_ids).distinct.pluck(:tenant_id)
+    expect(returned_tenant_ids).to eq([tenant_one.id])
     expect(articles.map { |a| a['id'] }).not_to include(linked_two.id.to_s, available_two.id.to_s)
   end
 

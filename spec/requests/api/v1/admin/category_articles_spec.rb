@@ -15,9 +15,9 @@ RSpec.describe 'カテゴリーへの記事紐付けAPI', type: :request do
   let!(:other_admin) { create(:admin, tenant: other_tenant) }
   let!(:course) { create(:course, tenant: tenant) }
   let!(:category) { create(:category, course: course, tenant: tenant) }
-  let!(:article) { create(:article, admin: admin, tenant: tenant, article_type: 'normal') }
-  let!(:second_article) { create(:article, admin: admin, tenant: tenant, article_type: 'normal') }
-  let!(:foreign_article) { create(:article, admin: other_admin, tenant: other_tenant, article_type: 'normal') }
+  let!(:article) { create(:article, admin: admin, tenant: tenant, article_type: 'e-learning') }
+  let!(:second_article) { create(:article, admin: admin, tenant: tenant, article_type: 'e-learning') }
+  let!(:foreign_article) { create(:article, admin: other_admin, tenant: other_tenant, article_type: 'e-learning') }
   let(:headers) { { 'Authorization' => "Bearer #{JwtHelper.encode(id: admin.id, role: 'admin')}" } }
   let(:collection_path) { "/api/v1/admin/categories/#{category.id}/articles" }
 
@@ -116,10 +116,11 @@ RSpec.describe 'カテゴリーへの記事紐付けAPI', type: :request do
   end
 
   describe 'DELETE /api/v1/admin/categories/:category_id/articles/:id' do
+    let!(:article) { create(:article, admin: admin, tenant: tenant, article_type: 'normal') }
     let!(:target_link) { ArticleCategory.create!(category: category, article: article) }
 
     it '指定した中間レコードだけを削除し記事と別の紐付けを残す' do
-      another_category = create(:category, course: course, tenant: tenant)
+      another_category = create(:category, course: course, tenant: tenant, name: '別カテゴリー')
       remaining_link = ArticleCategory.create!(category: another_category, article: article)
       original_content = article.content
 
@@ -172,6 +173,73 @@ RSpec.describe 'カテゴリーへの記事紐付けAPI', type: :request do
           expect(existing_link.reload.article_id).to eq(article.id)
         end
       end
+    end
+  end
+  describe 'e-learning記事だけを追加対象にする' do
+    let!(:normal_article) do
+      create(:article, admin: admin, tenant: tenant, article_type: 'normal')
+    end
+
+    let!(:untyped_article) do
+      create(:article, user: user, admin: nil, tenant: tenant, article_type: nil)
+    end
+
+    it '候補はe-learningだけにし、登録済みの通常記事は表示する' do
+      create(:article_category, category: category, article: normal_article)
+
+      get "/api/v1/admin/courses/#{course.id}/categories/#{category.id}/articles",
+        headers: headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response_json['availableArticles'].map { |item| item['id'] })
+        .to contain_exactly(article.id.to_s, second_article.id.to_s)
+      expect(response_json['linkedArticles'].map { |item| item['id'] })
+        .to eq([normal_article.id.to_s])
+    end
+
+    it '追加後に返す候補もe-learningだけにする' do
+      post collection_path,
+        params: { articleIds: [article.id.to_s] },
+        headers: headers, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(response_json['availableArticles'].map { |item| item['id'] })
+        .to eq([second_article.id.to_s])
+      expect(response_json['linkedArticles'].map { |item| item['id'] })
+        .to eq([article.id.to_s])
+    end
+
+    it '通常記事を直接ID指定しても追加しない' do
+      expect {
+        post collection_path,
+          params: { articleIds: [normal_article.id.to_s] },
+          headers: headers, as: :json
+      }.not_to change(ArticleCategory, :count)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it '種別未設定の記事を直接ID指定しても追加しない' do
+      expect {
+        post collection_path,
+          params: { articleIds: [untyped_article.id.to_s] },
+          headers: headers, as: :json
+      }.not_to change(ArticleCategory, :count)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it 'e-learningの後に通常記事を指定すると全件ロールバックする' do
+      expect {
+        post collection_path,
+          params: { articleIds: [article.id.to_s, normal_article.id.to_s] },
+          headers: headers, as: :json
+      }.not_to change(ArticleCategory, :count)
+
+      expect(response).to have_http_status(:not_found)
+      expect(
+        ArticleCategory.exists?(category_id: category.id, article_id: article.id)
+      ).to be(false)
     end
   end
 end
