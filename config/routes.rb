@@ -10,17 +10,19 @@ Rails.application.routes.draw do
     namespace :v1 do
       # --- ユーザー認証 ---
       scope :auth do
-        post   'signup',  to: 'auth/users#signup'
-        post   'login',   to: 'auth/users#login'
-        delete 'logout',  to: 'auth/users#logout'
-        get    'me',      to: 'auth/users#me'
+        post   'signup',       to: 'auth/users#signup'
+        post   'login',        to: 'auth/users#login'
+        post   'google/login', to: 'auth/users#google_login'
+        delete 'logout',       to: 'auth/users#logout'
+        get    'me',           to: 'auth/users#me'
       end
 
       # --- 管理者認証 ---
       scope 'admin/auth' do
-        post   'login',  to: 'auth/admins#login'
-        delete 'logout', to: 'auth/admins#logout'
-        get    'me',     to: 'auth/admins#me'
+        post   'login',        to: 'auth/admins#login'
+        post   'google/login', to: 'auth/admins#google_login'
+        delete 'logout',       to: 'auth/admins#logout'
+        get    'me',           to: 'auth/admins#me'
       end
 
       # --- マネージャー認証 ---
@@ -62,6 +64,10 @@ Rails.application.routes.draw do
         resource :follow,   only: [:create, :destroy],                         controller: 'users/relationships'
         get :followings, on: :member
         get :followers,  on: :member
+      end
+
+      resources :chat_rooms, only: %i[index create],                          controller: 'users/chat_rooms' do
+        resources :messages, only: %i[index create],                          controller: 'users/chat_messages'
       end
 
       # --- 管理者向けリソース ---

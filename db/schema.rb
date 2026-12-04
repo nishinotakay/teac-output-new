@@ -168,6 +168,8 @@ ActiveRecord::Schema.define(version: 2026_11_28_051358) do
   create_table "chat_rooms", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.bigint "tenant_id", null: false
+    t.index ["tenant_id"], name: "index_chat_rooms_on_tenant_id"
   end
 
   create_table "courses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -396,6 +398,7 @@ ActiveRecord::Schema.define(version: 2026_11_28_051358) do
   add_foreign_key "chat_messages", "users"
   add_foreign_key "chat_room_users", "chat_rooms"
   add_foreign_key "chat_room_users", "users"
+  add_foreign_key "chat_rooms", "tenants"
   add_foreign_key "courses", "tenants"
   add_foreign_key "folders", "admins"
   add_foreign_key "folders", "users"

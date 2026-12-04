@@ -48,6 +48,7 @@ gem 'rails-i18n', '~> 6.0'
 
 gem 'rack-cors'          # CORS 制御
 gem 'jwt'                # JWT 認証
+gem 'googleauth', '~> 1.17.1'
 
 gem 'dotenv-rails'
 gem 'rinku'
