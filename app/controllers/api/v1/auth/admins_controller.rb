@@ -20,9 +20,11 @@ class Api::V1::Auth::AdminsController < Api::V1::BaseController
 
     token = JwtHelper.encode(id: admin.id, role: 'admin')
     render json: { token: token, admin: admin_json(admin) }
-  rescue GoogleIdTokenVerifier::InvalidTokenError
+  rescue GoogleIdTokenVerifier::InvalidTokenError => e
+    Rails.logger.warn("[google_login] #{e.message}")
     render json: { error: 'Google での認証に失敗しました' }, status: :unauthorized
-  rescue GoogleIdTokenVerifier::UnverifiedEmailError
+  rescue GoogleIdTokenVerifier::UnverifiedEmailError => e
+    Rails.logger.warn("[google_login] #{e.message}")
     render json: { error: 'Google のメールアドレスが確認されていません' }, status: :unauthorized
   end
 
