@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_11_19_022723) do
+ActiveRecord::Schema.define(version: 2026_12_08_010855) do
 
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
@@ -175,6 +175,12 @@ ActiveRecord::Schema.define(version: 2026_11_19_022723) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "hidden", default: false, null: false
+    t.bigint "tenant_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "last_message_at", precision: 6, null: false
+    t.datetime "user_read_at", precision: 6
+    t.datetime "admin_read_at", precision: 6
+    t.index ["tenant_id", "last_message_at"], name: "index_inquiries_on_tenant_id_and_last_message_at"
     t.index ["user_id"], name: "index_inquiries_on_user_id"
   end
 
@@ -374,6 +380,7 @@ ActiveRecord::Schema.define(version: 2026_11_19_022723) do
   add_foreign_key "chat_rooms", "tenants"
   add_foreign_key "folders", "admins"
   add_foreign_key "folders", "users"
+  add_foreign_key "inquiries", "tenants"
   add_foreign_key "inquiries", "users"
   add_foreign_key "likes", "tweets"
   add_foreign_key "post_comments", "posts"
