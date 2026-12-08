@@ -4,8 +4,8 @@ RSpec.describe Inquiry, type: :model do
   describe '新規登録' do
     let(:inquiry) { build(:inquiry) }
     context "問い合わせ新規登録で指定文字数以下を入力した場合" do
-      it "件名を30文字以下で入力するとバリデーションが通る。" do
-        inquiry.subject = Faker::Lorem.characters(number: 30)
+      it "件名を80文字以下で入力するとバリデーションが通る。" do
+        inquiry.subject = Faker::Lorem.characters(number: 80)
         expect(inquiry).to be_valid
       end
       it "内容を800文字以下で入力するとバリデーションが通る。" do
@@ -14,13 +14,13 @@ RSpec.describe Inquiry, type: :model do
       end
     end
     context "問い合わせ新規登録で指定文字数以上を入力した場合" do
-      context "件名を30文字以上入力した場合" do
+      context "件名を81文字以上入力した場合" do
         it "バリデーションが通らない。" do
-          inquiry.subject = Faker::Lorem.characters(number: 31)
+          inquiry.subject = Faker::Lorem.characters(number: 81)
           expect(inquiry).to_not be_valid
         end
       end
-      context "内容を800文字以上入力した場合" do
+      context "内容を801文字以上入力した場合" do
         it "バリデーションが通らない。" do
           inquiry.content = Faker::Lorem.characters(number: 801)
           expect(inquiry).to_not be_valid
@@ -106,7 +106,7 @@ RSpec.describe Inquiry, type: :model do
       let(:result) { Inquiry.get_inquiries(params) }
       it '「表示」「非表示」共に表示される' do
         expect(result.third).to include(inquiry_both)
-      end      
+      end
     end
 
     describe "検索機能" do
@@ -167,10 +167,48 @@ RSpec.describe Inquiry, type: :model do
           end
         end
       end
-    end 
-
-  
-     
+    end
   end
-    
+
+  describe '作成時の自動入力' do
+    let(:student) { create(:user) }
+
+    it '旧画面と同じく件名と内容だけで作ると、受講生のテナントと最終メッセージ日時が入る' do
+      inquiry = student.inquiries.create!(subject: '件名', content: '内容')
+
+      expect(inquiry.tenant).to eq student.tenant
+      expect(inquiry.last_message_at).to be_present
+      expect(inquiry).to be_unanswered
+    end
+  end
+
+  describe '上限を超える既存データ' do
+    let(:inquiry) { create(:inquiry) }
+
+    before { inquiry.update_column(:subject, 'あ' * 81) }
+
+    it '非表示の切り替えは保存できる' do
+      expect(inquiry.update(hidden: true)).to be true
+    end
+
+    it '件名を81文字に変えると保存できない' do
+      expect(inquiry.update(subject: 'い' * 81)).to be false
+    end
+  end
+
+  describe 'テナントでの絞り込み' do
+    let!(:own_inquiry) { create(:inquiry) }
+    let!(:other_tenant_inquiry) { create(:inquiry) }
+
+    after { Current.reset }
+
+    it 'Current.tenant があると、そのテナントの問い合わせだけが見える' do
+      Current.tenant = own_inquiry.tenant
+      expect(Inquiry.all).to contain_exactly(own_inquiry)
+    end
+
+    it 'Current.tenant が無いと全件が見える' do
+      expect(Inquiry.all).to contain_exactly(own_inquiry, other_tenant_inquiry)
+    end
+  end
 end

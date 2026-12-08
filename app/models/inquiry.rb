@@ -1,8 +1,20 @@
 class Inquiry < ApplicationRecord
   belongs_to :user
+  belongs_to :tenant
+  has_many :inquiry_messages, dependent: :destroy
+
+  enum status: { unanswered: 0, in_progress: 1, closed: 2 }
+
+  scope :in_current_tenant, -> { Current.tenant ? where(tenant: Current.tenant) : all }
+  default_scope { in_current_tenant }
+
+  before_validation :fill_defaults, on: :create
 
   validates :subject, presence: true
   validates :content, presence: true
+  # 上限を超える既存データがあっても、非表示の切り替えなど件名・本文以外の更新は通す
+  validates :subject, length: { maximum: 80 }, if: :subject_changed?
+  validates :content, length: { maximum: 800 }, if: :content_changed?
 
   def self.sort_and_filter(params)
     order = {
@@ -42,5 +54,12 @@ class Inquiry < ApplicationRecord
       inquiry_filter = inquiry_filter.where('created_at BETWEEN ? AND ?', start, finish)
     end  
     return inquiry_filter
+  end
+
+  private
+
+  def fill_defaults
+    self.tenant ||= user&.tenant
+    self.last_message_at ||= Time.current
   end
 end
