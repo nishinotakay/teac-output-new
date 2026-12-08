@@ -56,7 +56,10 @@ Rails.application.routes.draw do
         # コメント: POST /api/v1/tweets/:tweet_id/comments
         resources :comments, only: [:create],          controller: 'users/tweet_comments'
       end
-      resources :inquiries, only: [:index, :show, :create],                    controller: 'users/inquiries'
+      resources :inquiries, only: [:index, :show, :create],                    controller: 'users/inquiries' do
+        patch :read, on: :member
+        resources :messages, only: %i[index create],                           controller: 'users/inquiry_messages'
+      end
       resources :learnings, only: [:index, :create],                           controller: 'users/learnings'
       resources :stocks,    only: [:index, :create, :destroy],                 controller: 'users/stocks'
       resource  :profile,   only: [:show, :update],                            controller: 'users/profiles'
