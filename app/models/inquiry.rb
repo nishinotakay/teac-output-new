@@ -8,6 +8,12 @@ class Inquiry < ApplicationRecord
   scope :in_current_tenant, -> { Current.tenant ? where(tenant: Current.tenant) : all }
   default_scope { in_current_tenant }
 
+  scope :student_name_like, lambda { |keyword|
+    joins(:user).where('users.name LIKE ?', "%#{sanitize_sql_like(keyword)}%") if keyword.present?
+  }
+  scope :created_on_or_after,  ->(date) { where('inquiries.created_at >= ?', date.beginning_of_day) if date }
+  scope :created_on_or_before, ->(date) { where('inquiries.created_at <= ?', date.end_of_day) if date }
+
   before_validation :fill_defaults, on: :create
 
   validates :subject, presence: true

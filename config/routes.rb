@@ -95,6 +95,10 @@ Rails.application.routes.draw do
         resources :posts,     only: [:index, :show, :create, :update, :destroy]
         resources :learnings, only: [:index, :create]
         resources :courses,  only: [:index, :create, :update, :destroy]
+        resources :inquiries, only: %i[index show update] do
+          patch :read, on: :member
+          resources :messages, only: %i[index create], controller: 'inquiry_messages'
+        end
       end
     end
   end
