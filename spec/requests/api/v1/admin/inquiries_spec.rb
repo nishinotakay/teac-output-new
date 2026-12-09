@@ -43,7 +43,8 @@ RSpec.describe 'Api::V1::Admin::Inquiries' do
       expect(response_json['inquiries'].pluck('id')).to eq [newer_inquiry.id.to_s, older_inquiry.id.to_s]
     end
 
-    it '受講生の情報と、受講生から届いた未読の件数を付けて返す' do
+    it '受講生の情報と、講師が最後に開いた後に受講生から届いた未読の件数を付けて返す' do
+      inquiry.update_column(:admin_read_at, 1.minute.ago)
       create(:inquiry_message, inquiry: inquiry, sender: student)
       create(:inquiry_message, inquiry: inquiry, sender: teacher)
 
@@ -55,6 +56,17 @@ RSpec.describe 'Api::V1::Admin::Inquiries' do
         'unreadCount' => 1,
         'user'        => { 'id' => student.id.to_s, 'name' => '山田太郎', 'email' => student.email }
       )
+    end
+
+    it '講師がまだ誰も開いていない問い合わせは、最初の内容を未読 1 件として数える' do
+      inquiry
+
+      get '/api/v1/admin/inquiries', headers: admin_auth_headers(teacher)
+      expect(response_json['inquiries'].first['unreadCount']).to eq 1
+
+      patch "/api/v1/admin/inquiries/#{inquiry.id}/read", headers: admin_auth_headers(teacher)
+      get '/api/v1/admin/inquiries', headers: admin_auth_headers(teacher)
+      expect(response_json['inquiries'].first['unreadCount']).to eq 0
     end
 
     it '非表示の問い合わせは、include_hidden=true のときだけ返す' do

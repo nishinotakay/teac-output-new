@@ -95,6 +95,11 @@ class Api::V1::Admin::InquiriesController < Api::V1::BaseController
       .count
   end
 
+  # 最初の内容は inquiry_messages に無いため、講師がまだ誰も開いていなければ未読 1 件として数える
+  def opening_unread_count(inquiry)
+    inquiry.admin_read_at.nil? ? 1 : 0
+  end
+
   def inquiry_json(inquiry, unread_count)
     {
       id:            inquiry.id.to_s,
@@ -104,7 +109,7 @@ class Api::V1::Admin::InquiriesController < Api::V1::BaseController
       userId:        inquiry.user_id.to_s,
       status:        inquiry.status,
       lastMessageAt: inquiry.last_message_at.iso8601,
-      unreadCount:   unread_count.to_i,
+      unreadCount:   unread_count.to_i + opening_unread_count(inquiry),
       createdAt:     inquiry.created_at.iso8601,
       user:          { id: inquiry.user.id.to_s, name: inquiry.user.name, email: inquiry.user.email }
     }
