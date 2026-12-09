@@ -49,7 +49,9 @@ RSpec.describe 'カテゴリー記事管理のテナント分離', type: :reques
   end
 
   it '誤って他テナントの記事との中間レコードが存在しても一覧に漏らさない' do
-    ArticleCategory.create!(category: category_one, article: linked_two)
+    # 過去の不整合データを再現するため、この準備だけバリデーションを通さない。
+    inconsistent_link = ArticleCategory.new(category: category_one, article: linked_two)
+    inconsistent_link.save!(validate: false)
 
     get articles_path, headers: headers
 
@@ -101,7 +103,9 @@ RSpec.describe 'カテゴリー記事管理のテナント分離', type: :reques
   end
 
   it '他テナントの記事との不整合な紐付けを直接ID指定しても解除は404にする' do
-    foreign_link = ArticleCategory.create!(category: category_one, article: linked_two)
+    # 過去の不整合データを再現するため、この準備だけバリデーションを通さない。
+    foreign_link = ArticleCategory.new(category: category_one, article: linked_two)
+    foreign_link.save!(validate: false)
 
     expect {
       delete "#{links_path}/#{linked_two.id}", headers: headers

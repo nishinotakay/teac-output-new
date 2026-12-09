@@ -103,14 +103,19 @@ RSpec.describe MakeCourseTenantRequired do
     expect(tenant_id_nullable?).to be(true)
   end
 
-  it '複数テナントでは最小IDへ未割り当てだけを補完し、既存の所属を保持する' do
+  it '未割り当てコースがあり複数テナントがある場合は、変更せず理由を示して止まる' do
     connection.execute('INSERT INTO tenants (id) VALUES (84), (42)')
     connection.execute('INSERT INTO courses (tenant_id) VALUES (NULL), (84)')
 
-    migration.up
+    expect {
+      migration.up
+    }.to raise_error(
+      RuntimeError,
+      '複数テナントがあります。courses.tenant_id の割り当てを決めてから実行してください'
+    )
 
-    expect(course_tenant_ids).to eq([42, 84])
-    expect(tenant_id_nullable?).to be(false)
+    expect(course_tenant_ids).to eq([nil, 84])
+    expect(tenant_id_nullable?).to be(true)
   end
 
   it '未割り当てがなければ複数テナントでも所属を保持してNOT NULLにする' do

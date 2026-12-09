@@ -40,6 +40,10 @@ class Api::V1::Admin::CategoriesController < Api::V1::BaseController
         errors: category.errors.full_messages
       }, status: :unprocessable_entity
     end
+  rescue ActiveRecord::RecordNotUnique
+    render json: {
+      errors: ['このコースには同じ名前のカテゴリーがすでに存在します']
+    }, status: :unprocessable_entity
   end
 
   def create
@@ -47,7 +51,7 @@ class Api::V1::Admin::CategoriesController < Api::V1::BaseController
     return render_not_found('コース') unless course
 
     category = course.categories.new(category_params)
-    category.tenant = course.tenant # 追加
+
     if category.save
       render json: {
         category: {
@@ -60,6 +64,10 @@ class Api::V1::Admin::CategoriesController < Api::V1::BaseController
         errors: category.errors.full_messages
       }, status: :unprocessable_entity
     end
+  rescue ActiveRecord::RecordNotUnique
+    render json: {
+      errors: ['このコースには同じ名前のカテゴリーがすでに存在します']
+    }, status: :unprocessable_entity
   end
 
 

@@ -2,10 +2,15 @@
 ja:
   activerecord:
     attributes:
-     post:
-       title: 動画タイトル
-       body: 投稿内容
-       youtube_url: Youtube URL
+      post:
+        title: 動画タイトル
+        body: 投稿内容
+        youtube_url: Youtube URL
+      category:
+        name: カテゴリー名
+        article_categories: 記事の紐付け
+      course:
+        categories: カテゴリー
     errors:
       messages:
         record_invalid: 'バリデーションに失敗しました: %{errors}'

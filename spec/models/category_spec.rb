@@ -23,6 +23,34 @@ RSpec.describe Category, type: :model do
     expect(saved_category.course_id).to eq(course.id)
     expect(saved_category.tenant_id).to eq(tenant.id)
   end
+  describe '新規作成時の所属設定' do
+    let(:tenant) { create(:tenant) }
+    let(:course) { create(:course, tenant: tenant) }
+
+    it '所属先を指定しなければ親コースの所属先を設定して保存する' do
+      category = course.categories.create!(name: '所属の自動設定')
+
+      expect(category.reload.tenant_id).to eq(tenant.id)
+    end
+
+    it '所属先が指定されている場合は親コースの所属先で上書きしない' do
+      assigned_tenant = create(:tenant)
+      category = course.categories.create!(name: '所属の指定', tenant: assigned_tenant)
+
+      expect(category.reload.tenant_id).to eq(assigned_tenant.id)
+    end
+  end
+
+  describe '日本語の項目名' do
+    it 'カテゴリーとコースのエラー用項目名を日本語にする' do
+      I18n.with_locale(:ja) do
+        expect(Category.human_attribute_name(:name)).to eq('カテゴリー名')
+        expect(Category.human_attribute_name(:article_categories)).to eq('記事の紐付け')
+        expect(Course.human_attribute_name(:categories)).to eq('カテゴリー')
+      end
+    end
+  end
+
   describe '所属コースの検証（T02）' do
     let(:tenant) { create(:tenant) }
 

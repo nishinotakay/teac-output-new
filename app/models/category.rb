@@ -12,6 +12,8 @@ class Category < ApplicationRecord
   has_many :articles, through: :article_categories
 
   before_validation :strip_name
+  # 新規作成時、入力内容の検証より前に親コースから所属先を設定する。
+  before_validation :set_tenant_from_course, on: :create
 
   validates :name,
           presence: true,
@@ -22,5 +24,10 @@ class Category < ApplicationRecord
 
   def strip_name
     self.name = name.strip if name
+  end
+
+  def set_tenant_from_course
+    # 所属先が未設定の場合だけ、親コースの所属先を使う。
+    self.tenant ||= course&.tenant
   end
 end

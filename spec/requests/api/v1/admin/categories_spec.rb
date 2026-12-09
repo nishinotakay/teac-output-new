@@ -78,6 +78,20 @@ RSpec.describe 'カテゴリー管理API', type: :request do
       expect(category.reload.name).to eq('基本文法')
     end
 
+    it '作成時にDBの重複例外が起きても422と理由を返し保存しない' do
+      allow_any_instance_of(Category).to receive(:save).and_raise(ActiveRecord::RecordNotUnique)
+
+      expect {
+        post collection_path, params: { name: '応用文法' }, headers: headers, as: :json
+      }.not_to change(Category.unscoped, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response_json).to eq(
+        'errors' => ['このコースには同じ名前のカテゴリーがすでに存在します']
+      )
+      expect(category.reload.name).to eq('基本文法')
+    end
+
     it '同一テナントでも別コースなら同名カテゴリーを作成できる' do
       another_course = create(:course, tenant: tenant)
 
@@ -154,6 +168,22 @@ RSpec.describe 'カテゴリー管理API', type: :request do
       expect(response_json['errors']).not_to be_empty
       expect(category.reload.name).to eq('基本文法')
       expect(existing_category.reload.name).to eq('応用文法')
+    end
+
+    it '名前変更時にDBの重複例外が起きても422と理由を返し元の名前を保持する' do
+      allow_any_instance_of(Category).to receive(:update)
+        .with(ActionController::Parameters.new(name: '応用文法').permit(:name))
+        .and_raise(ActiveRecord::RecordNotUnique)
+
+      expect {
+        patch member_path, params: { name: '応用文法' }, headers: headers, as: :json
+      }.not_to change(Category.unscoped, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response_json).to eq(
+        'errors' => ['このコースには同じ名前のカテゴリーがすでに存在します']
+      )
+      expect(category.reload.name).to eq('基本文法')
     end
 
     it '同一テナントの別コースのカテゴリーは404で変更しない' do
