@@ -37,6 +37,16 @@ RSpec.describe 'Api::V1::Users::InquiryMessages' do
       ]
     end
 
+    it '返信した講師が削除されていても 200 を返し、送信者名を「削除された講師」にする' do
+      create(:inquiry_message, inquiry: inquiry, sender: teacher)
+      teacher.destroy!
+
+      get "/api/v1/inquiries/#{inquiry.id}/messages", headers: user_auth_headers(student)
+
+      expect(response).to have_http_status(:ok)
+      expect(response_json['messages'].first['sender']).to include('type' => 'admin', 'name' => '削除された講師')
+    end
+
     it 'after_id を付けると、それより新しいメッセージだけを返す' do
       first_message = create(:inquiry_message, inquiry: inquiry, sender: student)
       second_message = create(:inquiry_message, inquiry: inquiry, sender: teacher)
