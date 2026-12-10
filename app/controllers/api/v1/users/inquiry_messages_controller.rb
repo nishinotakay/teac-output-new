@@ -34,7 +34,7 @@ class Api::V1::Users::InquiryMessagesController < Api::V1::BaseController
       content:   message.content,
       createdAt: message.created_at.iso8601,
       isMine:    message.sender == @current_user,
-      sender:    { type: message.sender_type.downcase, id: message.sender_id.to_s, name: message.sender.name }
+      sender:    { type: message.sender_type.downcase, id: message.sender_id.to_s, name: message.sender_name }
     }
   end
 end
