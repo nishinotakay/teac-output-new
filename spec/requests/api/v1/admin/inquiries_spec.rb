@@ -141,6 +141,13 @@ RSpec.describe 'Api::V1::Admin::Inquiries' do
       expect(inquiry.reload).to be_unanswered
     end
 
+    it '非表示が true・false 以外なら 422 を返し、変えない' do
+      patch "/api/v1/admin/inquiries/#{inquiry.id}", params: { hidden: 'abc' }, headers: admin_auth_headers(teacher)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(inquiry.reload.hidden).to be false
+    end
+
     it '件名や内容は送っても変わらない' do
       patch "/api/v1/admin/inquiries/#{inquiry.id}", params: { subject: '書き換え' }, headers: admin_auth_headers(teacher)
 

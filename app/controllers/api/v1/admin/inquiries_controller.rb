@@ -4,6 +4,7 @@ class Api::V1::Admin::InquiriesController < Api::V1::BaseController
   class InvalidFilterParam < ArgumentError; end
 
   INVALID_STATUS_MESSAGE = 'status は unanswered・in_progress・closed のどれかで指定してください'.freeze
+  INVALID_HIDDEN_MESSAGE = 'hidden は true か false で指定してください'.freeze
 
   before_action :authenticate_admin!
   before_action :set_inquiry, only: %i[show update read]
@@ -27,6 +28,7 @@ class Api::V1::Admin::InquiriesController < Api::V1::BaseController
   # PATCH /api/v1/admin/inquiries/:id
   def update
     return render json: { errors: [INVALID_STATUS_MESSAGE] }, status: :unprocessable_entity unless status_param_valid?
+    return render json: { errors: [INVALID_HIDDEN_MESSAGE] }, status: :unprocessable_entity unless hidden_param_valid?
 
     if @inquiry.update(params.permit(:status, :hidden))
       render_inquiry
@@ -80,6 +82,10 @@ class Api::V1::Admin::InquiriesController < Api::V1::BaseController
 
   def status_param_valid?
     params[:status].nil? || Inquiry.statuses.key?(params[:status])
+  end
+
+  def hidden_param_valid?
+    params[:hidden].nil? || %w[true false].include?(params[:hidden].to_s)
   end
 
   def render_inquiry
