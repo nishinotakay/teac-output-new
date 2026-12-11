@@ -134,7 +134,7 @@ Rails.application.routes.draw do
     namespace :articles do
       post 'image'
     end
-    resources :users do
+    resources :users, only: %i[index show] do
       collection do
         get 'admins_show'
       end

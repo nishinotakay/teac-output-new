@@ -1,0 +1,55 @@
+require 'rails_helper'
+
+RSpec.describe 'Admins::Users' do
+  let(:admin) { create(:admin) }
+  let(:many_posts_user) { create(:user, name: '動画の多い受講生') }
+  let(:one_post_user) { create(:user, name: '動画の少ない受講生') }
+
+  before(:each) do
+    admin.confirm
+    sign_in admin
+  end
+
+  describe 'GET /admins/users（並べ替え・絞り込み）' do
+    before(:each) do
+      create_list(:article, 2, user: many_posts_user)
+      create_list(:post, 2, user: many_posts_user)
+      create_list(:tweet, 2, user: many_posts_user)
+      create(:post, user: one_post_user)
+    end
+
+    it '動画投稿数の多い順で、記事・つぶやきもある受講生が消えずに先頭に並ぶこと' do
+      get admins_users_path(ord_posts: 'DESC')
+      expect(response.body).to include('動画の多い受講生')
+      expect(response.body.index('動画の多い受講生')).to be < response.body.index('動画の少ない受講生')
+    end
+
+    it '動画投稿数 2〜2 で絞り込むと、動画が 2 件の受講生が出ること' do
+      get admins_users_path(ord_id: 'ASC', flt_posts_min: 2, flt_posts_max: 2)
+      expect(response.body).to include('動画の多い受講生')
+      expect(response.body).not_to include('動画の少ない受講生')
+    end
+
+    it '並べ替えの向きに ASC・DESC 以外を渡しても SQL に入らないこと' do
+      get admins_users_path(ord_posts: 'DESC LIMIT 1')
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  describe '受講生の編集' do
+    it '編集画面のルートが無いこと' do
+      expect {
+        get "/admins/users/#{many_posts_user.id}/edit"
+      }.to raise_error(ActionController::RoutingError)
+    end
+  end
+
+  describe 'GET /users/dash_boards（管理者が受講生の記事一覧を開く）' do
+    it '受講生の記事一覧が開くこと' do
+      create(:article, user: many_posts_user, title: '受講生の記事')
+      get users_dash_boards_path(user_id: many_posts_user.id)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('受講生の記事')
+    end
+  end
+end

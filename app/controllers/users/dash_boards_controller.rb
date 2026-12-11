@@ -26,7 +26,7 @@ module Users
       end
       end
 
-      @folders = current_user.folders if current_user.folders.present?
+      @folders = current_user.folders if current_user&.folders.present?
 
       @folder_names = {}
       @articles.each do |article|
