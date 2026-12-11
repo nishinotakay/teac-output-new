@@ -3,6 +3,7 @@ module Users
     require 'date'
     before_action :authenticate_user!, only: %i[new create edit update destroy]
     before_action :find_profile, only: %i[show edit update destroy]
+    before_action :redirect_registered_profile, only: %i[new create]
 
     def index
       sort_and_filter_params = Profile.get_sort_and_filter_params(params)
@@ -59,6 +60,12 @@ module Users
     end
 
     private
+
+    def redirect_registered_profile
+      return if current_user.profile.blank?
+
+      redirect_to edit_users_profile_path(current_user.profile), notice: 'プロフィールは登録済みです。こちらから編集してください'
+    end
 
     def find_profile
       @profile = Profile.find(params[:id])
