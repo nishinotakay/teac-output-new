@@ -6,3 +6,5 @@ ja:
       tenant:
         name: 'テナント名'
         created_at: '登録日'
+        users: '受講生'
+        admins: '管理者'
