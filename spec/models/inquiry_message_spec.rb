@@ -5,6 +5,21 @@ RSpec.describe InquiryMessage do
   let(:teacher) { create(:admin, tenant: student.tenant) }
   let(:inquiry) { create(:inquiry, user: student) }
 
+  describe '#sender_name' do
+    it '送信者の名前を返す' do
+      message = create(:inquiry_message, inquiry: inquiry, sender: teacher)
+
+      expect(message.sender_name).to eq teacher.name
+    end
+
+    it '送信した講師が削除されていたら「削除された講師」を返す' do
+      message = create(:inquiry_message, inquiry: inquiry, sender: teacher)
+      teacher.destroy!
+
+      expect(message.reload.sender_name).to eq '削除された講師'
+    end
+  end
+
   describe '送信できる人' do
     it '問い合わせた本人は送信できる' do
       expect(build(:inquiry_message, inquiry: inquiry, sender: student)).to be_valid

@@ -1,4 +1,6 @@
 class InquiryMessage < ApplicationRecord
+  DELETED_TEACHER_NAME = '削除された講師'.freeze
+
   belongs_to :inquiry
   belongs_to :sender, polymorphic: true
 
@@ -6,6 +8,11 @@ class InquiryMessage < ApplicationRecord
   validate :sender_must_be_allowed
 
   after_create :update_inquiry_after_message
+
+  # 講師は削除されても発言が残るため、送信者が見つからないときは固定の名前を返す
+  def sender_name
+    sender&.name || DELETED_TEACHER_NAME
+  end
 
   private
 
