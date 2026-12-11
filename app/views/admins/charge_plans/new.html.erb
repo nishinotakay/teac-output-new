@@ -8,6 +8,7 @@
   </div>
 
 <%= form_with model: @charge_plan, url: confirm_admins_charge_plans_path, local: true do |f| %>
+  <%= render 'layouts/error_messages', model: f.object %>
   <div class="field mt-3">
     <%= f.label :price %>
     <%= f.number_field :price, id: "price_field", step: "100", min: "0", data: { default: '0' }, class: 'text-center form-control-sm price' %>
