@@ -3,7 +3,7 @@ class ChatMessageBroadcastJob < ApplicationJob
 
   def perform(chat_message)
     chat_room_user = find_chat_room_user(chat_message.chat_room, chat_message.user)
-    ActionCable.server.broadcast 'chat_room_channel', { chat_message: render_chat_message(chat_message, chat_room_user) } # この処理で サーバーのchat_room_channel に chat_message がブロードキャストされ、相手側で高速表示される。
+    ChatRoomChannel.broadcast_to chat_message.chat_room, { chat_message: render_chat_message(chat_message, chat_room_user) } # このルームを開いている参加者にだけ配り、相手側で高速表示する。
   end
 
   private
