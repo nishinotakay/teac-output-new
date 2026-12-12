@@ -1,7 +1,10 @@
 class ChatRoomChannel < ApplicationCable::Channel
   
   def subscribed
-    stream_from "chat_room_channel" # chatroomに遷移すると、サーバーのchannel購読を開始。ないと非同期処理されない。
+    @chat_room = current_user.chat_rooms.find_by(id: params[:chat_room_id])
+    return reject if @chat_room.nil?
+
+    stream_for @chat_room
   end
 
   def unsubscribed
@@ -13,7 +16,7 @@ class ChatRoomChannel < ApplicationCable::Channel
     ChatMessage.create!(
       content: data['chat_message'],
       user_id: current_user.id,
-      chat_room_id: data['chat_room_id']
+      chat_room_id: @chat_room.id
     )
   end
 end
