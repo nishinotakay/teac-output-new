@@ -103,6 +103,7 @@
 /* 動画詳細ページ */
 
 .post-show {
+  width: auto; // .container の width: 100% のままだと左右の margin の分だけ横にはみ出す
   margin-left: 30px;
   margin-right: 30px;
 }
