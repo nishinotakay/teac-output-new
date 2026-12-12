@@ -1,7 +1,7 @@
 class Post < ApplicationRecord
   belongs_to :admin, optional: true
   belongs_to :user, optional: true
-  has_many :likes
+  has_many :likes, dependent: :destroy
   has_many :post_comments, dependent: :destroy
 
   validates :user_id, presence: true, if: -> { admin_id.blank? }
