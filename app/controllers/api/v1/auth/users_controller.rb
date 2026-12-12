@@ -8,14 +8,7 @@ class Api::V1::Auth::UsersController < Api::V1::BaseController
     # Devise の confirmable をスキップして即有効化
     user.skip_confirmation!
 
-    if user.save
-      if params[:birthday].present?
-        user.create_profile(
-          birthday: params[:birthday],
-          registration_date: Date.today,
-          hobby: ''
-        )
-      end
+    if save_user_with_profile(user)
       token = JwtHelper.encode(id: user.id, role: 'user')
       render json: { token: token, user: user_json(user) }, status: :created
     else
@@ -64,6 +57,20 @@ class Api::V1::Auth::UsersController < Api::V1::BaseController
   end
 
   private
+
+  def save_user_with_profile(user)
+    User.transaction do
+      user.save!
+      if params[:birthday].present?
+        profile = Profile.new(user: user, birthday: params[:birthday], registration_date: Date.today, hobby: '')
+        profile.save!(context: :signup)
+      end
+      true
+    end
+  rescue ActiveRecord::RecordInvalid => e
+    user.errors.merge!(e.record.errors) unless e.record.equal?(user)
+    false
+  end
 
   def signup_params
     params.permit(:name, :email, :password, :password_confirmation, :gender, :tenant_id)

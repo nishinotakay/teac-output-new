@@ -212,6 +212,28 @@ RSpec.describe 'Api::V1::Auth::Users', type: :request do
         expect(response).to have_http_status(:unprocessable_entity)
       end
     end
+
+    context '生年月日を入れて登録した場合' do
+      let(:birthday_params) do
+        { name: 'テスト花子', email: 'hanako@example.com', password: 'password', password_confirmation: 'password',
+          birthday: '1995-05-15', tenant_id: tenant_a.id }
+      end
+
+      it 'プロフィールを作り、生年月日を保存する' do
+        expect { post '/api/v1/auth/signup', params: birthday_params }.to change(Profile, :count).by(1)
+
+        expect(response).to have_http_status(:created)
+        expect(User.find_by(email: 'hanako@example.com').profile.birthday).to eq(Date.new(1995, 5, 15))
+      end
+
+      it 'プロフィールを保存できなければ 422 を返し、ユーザーも作成しない' do
+        allow_any_instance_of(Profile).to receive(:save!).and_raise(ActiveRecord::RecordInvalid.new(Profile.new))
+
+        expect { post '/api/v1/auth/signup', params: birthday_params }.not_to change(User, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+    end
   end
 
   describe 'GET /api/v1/auth/me' do
