@@ -13,7 +13,7 @@
           <% image = @profile.present? && @profile.image.present? ? @profile.image : "user_default.png" %>
           <%= image_tag image , class: "rounded-circle", size: "120x120" %>
         </div>
-        <div style="padding-left:50px">
+        <div class="profile-edit-fields">
           <div class="form-group">
             <div class="form-inline">
               <i class="fas fa-image"></i>
@@ -29,7 +29,7 @@
               <label class="profile-indent">名前</label>
               <label class="profile-indent-gender">
                 <%= f.fields_for :user do |user_fields| %>
-                  <%= user_fields.text_field :name, class: "form-control", style: "width:300px" %>
+                  <%= user_fields.text_field :name, class: "form-control" %>
                 <% end %>
               </label>
             </div>
@@ -39,7 +39,7 @@
               <i class="fas fa-gift"></i>
               <label class="profile-indent">誕生日</label>
               <label class="profile-indent-birthday">
-                <%= f.date_field :birthday, use_month_numbers: true , class: 'form-control', style: "width:300px" %>
+                <%= f.date_field :birthday, use_month_numbers: true , class: 'form-control' %>
               </label>
             </div>
           </div>
@@ -48,7 +48,7 @@
               <i class="fas fa-heart"></i>
               <label class="profile-indent">性別</label>
               <label class="profile-indent-gender">
-                <%= f.select :gender, Profile.genders_i18n.keys.map {|k| [Profile.genders_i18n[k], k]}, {include_blank: '選択してください'}, class: 'form-control', style: "width:300px" %>
+                <%= f.select :gender, Profile.genders_i18n.keys.map {|k| [Profile.genders_i18n[k], k]}, {include_blank: '選択してください'}, class: 'form-control' %>
               </label>
             </div>
           </div>
@@ -57,7 +57,7 @@
               <i class="fas fa-book-open"></i>
               <label class="profile-indent">登録日</label>
               <label class="profile-indent-input">
-                <%= f.date_field :registration_date, use_month_numbers: true , class: 'form-control', style: "width:300px" %>
+                <%= f.date_field :registration_date, use_month_numbers: true , class: 'form-control' %>
               </label>
             </div>
           </div>
@@ -66,7 +66,7 @@
               <i class="fas fa-flag"></i>
               <label class="profile-indent">趣味</label>
               <label class="profile-indent-hobby">
-                <%= f.text_area :hobby, class: "form-control", style: "width:300px" %>
+                <%= f.text_area :hobby, class: "form-control" %>
               </label>
             </div>
           </div>
