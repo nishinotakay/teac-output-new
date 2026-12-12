@@ -421,4 +421,23 @@ RSpec.describe 'Articles', type: :request do
       end
     end
   end
+
+  describe '管理者が投稿した記事' do
+    let(:admin) { create(:admin, name: '講師の山田', tenant: user_1.tenant) }
+    let!(:admin_article) { create(:article, admin: admin, article_type: 'normal') }
+
+    before(:each) { sign_in user_1 }
+
+    it '一覧の投稿者名は受講生用の記事詳細へのリンクになる' do
+      get users_articles_url
+      expect(response.body).to include users_article_path(id: admin_article.id, dashboard: false)
+      expect(response.body).not_to include admins_article_path(id: admin_article.id, dashboard: false)
+    end
+
+    it '受講生用の記事詳細が開き、投稿者に管理者の名前が出る' do
+      get users_article_url(admin_article)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include admin_article.title, '講師の山田'
+    end
+  end
 end
