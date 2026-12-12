@@ -150,13 +150,17 @@ Rails.application.routes.draw do
     root 'users/sessions#new'
   end
 
-  devise_for :users, controllers: {
+  devise_for :users, skip: :registrations, controllers: {
     sessions:      'users/sessions',
     passwords:     'users/passwords',
     confirmations: 'users/confirmations',
-    registrations: 'users/registrations',
     omniauth_callbacks: 'users/omniauth_callbacks'
   }
+  # アカウント編集ページは使わないため、新規登録の 2 本だけにする
+  devise_scope :user do
+    get 'users/sign_up', to: 'users/registrations#new', as: :new_user_registration
+    post 'users', to: 'users/registrations#create', as: :user_registration
+  end
 
   namespace :users do
     resources :dash_boards, only: [:index]
