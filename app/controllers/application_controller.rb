@@ -22,7 +22,7 @@ class ApplicationController < ActionController::Base
     when :admin
       new_admin_session_path
     when :manager
-      root_path
+      new_manager_session_path
     end
   end
 
