@@ -8,7 +8,7 @@ class ChatMessageBroadcastJob < ApplicationJob
     ChatRoomChannel.broadcast_to chat_message.chat_room, {
       sender_id:     sender.id,
       sender_html:   render_chat_message(chat_message, sender),
-      receiver_html: render_chat_message(chat_message, receiver)
+      receiver_html: receiver && render_chat_message(chat_message, receiver)
     }
   end
 
@@ -17,12 +17,11 @@ class ChatMessageBroadcastJob < ApplicationJob
     def render_chat_message(chat_message, viewer)
       ApplicationController.renderer.render(
         partial: 'users/chat_messages/chat_message',
-        locals:  { chat_message: chat_message, current_user: viewer },
-        assigns: { user_profile_image: viewer.profile&.image.presence || 'user_default.png' }
+        locals:  { chat_message: chat_message, current_user: viewer }
       )
     end
 
     def find_chat_room_user(chat_room, current_user)
-      chat_room.chat_room_users.where.not(user_id: current_user.id).first.user
+      chat_room.chat_room_users.where.not(user_id: current_user.id).first&.user
     end
 end
