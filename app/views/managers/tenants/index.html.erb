@@ -24,7 +24,7 @@
                   <td>
                     <button class="btn" data-bs-toggle="dropdown" style="width: 66.5px" >︙</button>
                     <ul class="dropdown-menu">
-                      <li><%= link_to '閲覧', managers_tenant_path(tenant), method: :get, class: "nav-link", method: :get %></li>
+                      <li><%= link_to '閲覧', managers_tenant_path(tenant), method: :get, class: "nav-link" %></li>
                       <li><%= link_to '削除', managers_tenant_path(tenant.id), method: :delete, data: {confirm: "#{tenant.name}を削除します。"}, class: "nav-link" %></li>                    
                     </ul>
                   </td>
