@@ -4,6 +4,7 @@ module Users
     before_action :authenticate_user!, only: %i[new create edit update destroy]
     before_action :find_profile, only: %i[show edit update destroy]
     before_action :redirect_registered_profile, only: %i[new create]
+    before_action :ensure_own_profile, only: %i[edit update destroy]
 
     def index
       sort_and_filter_params = Profile.get_sort_and_filter_params(params)
@@ -24,11 +25,7 @@ module Users
       @profile = current_user.build_profile
     end
 
-    def edit
-      if @profile.id != current_user.profile.id
-        redirect_to users_profiles_path, notice: '編集権限がありません'
-      end
-    end
+    def edit; end
 
     def create
       @profile = current_user.build_profile(profile_params)
@@ -52,7 +49,7 @@ module Users
 
     def destroy
       if @profile.destroy
-        flash[:success] = "#{@profile.name}のデータを削除しました。"
+        flash[:success] = "#{@profile.user.name}のデータを削除しました。"
         redirect_to users_profiles_path
       else
         render :index
@@ -65,6 +62,12 @@ module Users
       return if current_user.profile.blank?
 
       redirect_to edit_users_profile_path(current_user.profile), notice: 'プロフィールは登録済みです。こちらから編集してください'
+    end
+
+    def ensure_own_profile
+      return if @profile.user_id == current_user.id
+
+      redirect_to users_profiles_path, notice: '編集権限がありません'
     end
 
     def find_profile
