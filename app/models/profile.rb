@@ -5,6 +5,7 @@ class Profile < ApplicationRecord
   
   validates :registration_date, presence: true
   validates :hobby, presence: true, on: %i[create update] # 新規登録 API（context: :signup）では趣味を後から入れられるようにする。
+  validates :birthday, presence: true, on: :signup
 
 
   enum gender: { male: 0, female: 1, other: 2 }
