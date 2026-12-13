@@ -167,16 +167,26 @@ RSpec.describe 'カテゴリー所属設定の移行順序' do
     expect(nullable?(:categories)).to be(false)
   end
 
-  it '後続のdownは既存の必須制約を解除せず理由を示して停止する' do
+  it '後続をup・down・upしても既存データを保持し、所属のNULL制約を戻して再適用できる' do
     connection.execute('INSERT INTO tenants (id) VALUES (42)')
     prepare_existing_records
     apply_migration(AddTenantToCategories)
     apply_course_migrations
     apply_migration(EnforceCategoryTenantAfterCourses)
-
-    expect { apply_migration(EnforceCategoryTenantAfterCourses, :down) }
-      .to raise_error(ActiveRecord::IrreversibleMigration, /適用前から所属必須/)
-    expect(tenant_ids('categories')).to eq([42])
+    original_courses = connection.select_rows('SELECT * FROM courses ORDER BY id')
+    original_categories = connection.select_rows('SELECT * FROM categories ORDER BY id')
     expect(nullable?(:categories)).to be(false)
+
+    apply_migration(EnforceCategoryTenantAfterCourses, :down)
+
+    expect(nullable?(:categories)).to be(true)
+    expect(connection.select_rows('SELECT * FROM courses ORDER BY id')).to eq(original_courses)
+    expect(connection.select_rows('SELECT * FROM categories ORDER BY id')).to eq(original_categories)
+
+    apply_migration(EnforceCategoryTenantAfterCourses)
+
+    expect(nullable?(:categories)).to be(false)
+    expect(connection.select_rows('SELECT * FROM courses ORDER BY id')).to eq(original_courses)
+    expect(connection.select_rows('SELECT * FROM categories ORDER BY id')).to eq(original_categories)
   end
 end
