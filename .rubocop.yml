@@ -2,7 +2,7 @@ require:
   - rubocop-rspec
 
 AllCops:
-  TargetRubyVersion: 3.0.3
+  TargetRubyVersion: 3.1
   Exclude:
     - 'db/**/*'                                   # DBのマイグレーション関連ファイル
     - 'vendor/**/*'                               # ベンダーが提供するファイル
@@ -63,6 +63,10 @@ Style/FrozenStringLiteralComment:
 # ガード節を使うと可読性が下がるパターンも存在するため無効
 Style/GuardClause:
   Enabled: false
+
+# Ruby 3.1 のハッシュの省略記法は、使っても使わなくてもよい
+Style/HashSyntax:
+  EnforcedShorthandSyntax: either
 
 # 書き方を統一したい時に統一できないため無効化
 Style/IfUnlessModifier:

@@ -1,11 +1,12 @@
-FROM ruby:3.0.3
+FROM ruby:3.1.7-bookworm
+
+# webpacker 5（webpack 4）は Node 17 以降の OpenSSL 3 で動かないため旧方式を許可する
+ENV NODE_OPTIONS=--openssl-legacy-provider
 
 RUN apt-get update -y && \
     apt-get install default-mysql-client nodejs npm vim graphviz -y && \
     npm uninstall yarn -g && \
-    npm install yarn -g -y && \
-    curl -sL https://deb.nodesource.com/setup_14.x | bash - && \
-    apt-get install -y nodejs
+    npm install yarn -g -y
 
 # ルート直下にwebappという名前で作業ディレクトリを作成（コンテナ内のアプリケーションディレクトリ）
 RUN mkdir /webapp
