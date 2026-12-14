@@ -1,5 +1,7 @@
 require:
   - rubocop-rspec
+  # rubocop 1.55 は StringIO を読み込まずに使い、Rails 7.1 の gem の組み合わせでは一部の検査が落ちるため
+  - stringio
 
 AllCops:
   TargetRubyVersion: 3.1
