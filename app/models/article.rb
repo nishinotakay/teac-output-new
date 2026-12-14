@@ -115,7 +115,7 @@ class Article < ApplicationRecord
     end
 
     def set_tenant_from_owner
-      self.tenant ||= user&.tenant || admin&.tenant
+      self.tenant_id ||= user&.tenant_id || admin&.tenant_id
     end
 end
 
