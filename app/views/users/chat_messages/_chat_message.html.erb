@@ -1,7 +1,9 @@
 <div class="chat-messages-container">
   <% if chat_message.user.id != current_user.id %>
     <div class="chat-message-partner">
-      <%= image_tag @user_profile_image, class: "chat-room-partner-img" %>
+      <%# 配信のジョブはリクエストの外で描くため、ホスト名の付かないパスで出す %>
+      <% partner_image = chat_message.user.profile&.image %>
+      <%= image_tag partner_image.present? ? rails_blob_path(partner_image) : "user_default.png", class: "chat-room-partner-img" %>
       <div class="chat-message-content"><%= chat_message.content %></div>
       <div class="chat-message-post-date-time"><%= l(chat_message.created_at, format: :short) %></div>
     </div>

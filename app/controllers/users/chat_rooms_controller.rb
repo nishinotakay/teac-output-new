@@ -31,7 +31,11 @@ module Users
         redirect_to users_profiles_path, danger: 'アクセス権限がありません' and return
       end
 
-      @chat_room_user = @chat_room.chat_room_users.where.not(user_id: current_user.id).first.user
+      @chat_room_user = @chat_room.chat_room_users.where.not(user_id: current_user.id).first&.user
+      if @chat_room_user.nil?
+        redirect_to users_profiles_path, danger: 'チャットの相手が見つかりません' and return
+      end
+
       @chat_messages = ChatMessage.includes(:user).where(chat_room: @chat_room)
     end
 
