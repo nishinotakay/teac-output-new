@@ -2,6 +2,7 @@ ja:
   activerecord:
     models:
       inquiry: "問い合わせ"
+      inquiry_message: "メッセージ"
     attributes:
       inquiry:
         user_name: "名前"
@@ -9,3 +10,6 @@ ja:
         content: "内容"
         created_at: "送信日時"
         hidden: "表示切り替え"
+      inquiry_message:
+        content: "メッセージ"
+        sender: "送信者"

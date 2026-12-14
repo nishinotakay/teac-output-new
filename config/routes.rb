@@ -56,7 +56,10 @@ Rails.application.routes.draw do
         # コメント: POST /api/v1/tweets/:tweet_id/comments
         resources :comments, only: [:create],          controller: 'users/tweet_comments'
       end
-      resources :inquiries, only: [:index, :show, :create],                    controller: 'users/inquiries'
+      resources :inquiries, only: [:index, :show, :create],                    controller: 'users/inquiries' do
+        patch :read, on: :member
+        resources :messages, only: %i[index create],                           controller: 'users/inquiry_messages'
+      end
       resources :learnings, only: [:index, :create],                           controller: 'users/learnings'
       resources :stocks,    only: [:index, :create, :destroy],                 controller: 'users/stocks'
       resource  :profile,   only: [:show, :update],                            controller: 'users/profiles'
@@ -96,11 +99,15 @@ Rails.application.routes.draw do
             get :articles, on: :member
           end
         end
-        # 追加：カテゴリーへの記事の紐付け・解除
         resources :categories, only: [] do
           resources :articles,
                     only: [:create, :destroy],
                     controller: 'category_articles'
+        end
+
+        resources :inquiries, only: %i[index show update] do
+          patch :read, on: :member
+          resources :messages, only: %i[index create], controller: 'inquiry_messages'
         end
       end
     end
