@@ -27,6 +27,14 @@ RSpec.describe Profile, type: :model do
         expect(profile.errors.full_messages).to eq(['趣味を入力してください'])
       end
     end
+
+    context '新規登録 API から作る場合（context: :signup）' do
+      let(:profile) { build(:profile, registration_date: '2023-08-09', hobby: '') }
+
+      it '趣味が空でも有効である' do
+        expect(profile.valid?(:signup)).to be(true)
+      end
+    end
   end
 
   describe 'アソシエーション' do
