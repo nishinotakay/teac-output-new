@@ -42,7 +42,7 @@ RSpec.describe 'コースのCRUD API', type: :request do
       expect {
         post path, params: { name: 'あ' * 256 }, headers: headers, as: :json
       }.not_to change(Course, :count)
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(JSON.parse(response.body)['errors']).not_to be_empty
     end
 
@@ -51,7 +51,7 @@ RSpec.describe 'コースのCRUD API', type: :request do
         expect {
           post path, params: { name: name }, headers: headers, as: :json
         }.not_to change(Course, :count)
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(JSON.parse(response.body)['errors']).not_to be_empty
       end
     end
@@ -74,14 +74,14 @@ RSpec.describe 'コースのCRUD API', type: :request do
 
     it '空の名前なら元の名前を維持し、422を返す' do
       patch "#{path}/#{course.id}", params: { name: '' }, headers: headers, as: :json
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(course.reload.name).to eq('変更前')
       expect(JSON.parse(response.body)['errors']).not_to be_empty
     end
 
     it '名前が256文字なら元の名前を維持し、422を返す' do
       patch "#{path}/#{course.id}", params: { name: 'あ' * 256 }, headers: headers, as: :json
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(course.reload.name).to eq('変更前')
       expect(JSON.parse(response.body)['errors']).not_to be_empty
     end

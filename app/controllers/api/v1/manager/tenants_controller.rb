@@ -18,7 +18,7 @@ class Api::V1::Manager::TenantsController < Api::V1::BaseController
     if @tenant.update(tenant_params)
       render json: { tenant: tenant_json(@tenant) }
     else
-      render json: { errors: @tenant.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @tenant.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -36,7 +36,7 @@ class Api::V1::Manager::TenantsController < Api::V1::BaseController
     end
     render json: { tenant: tenant_json(tenant) }, status: :created
   rescue ActiveRecord::RecordInvalid => e
-    render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
+    render json: { errors: e.record.errors.full_messages }, status: :unprocessable_content
   end
 
   private

@@ -45,7 +45,7 @@ RSpec.describe 'Api::V1::Users::Relationships' do
       current_user.active_relationships.create!(followed: classmate)
 
       expect { post "/api/v1/users/#{classmate.id}/follow", headers: user_auth_headers(current_user) }.not_to change(Relationship, :count)
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response_json['errors']).to eq ['すでにフォローしています']
     end
 
@@ -55,13 +55,13 @@ RSpec.describe 'Api::V1::Users::Relationships' do
       allow_any_instance_of(Relationship).to receive(:not_already_following)
 
       expect { post "/api/v1/users/#{classmate.id}/follow", headers: user_auth_headers(current_user) }.not_to change(Relationship, :count)
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response_json['errors']).to eq ['すでにフォローしています']
     end
 
     it '自分自身なら 422 を返し、件数を変えない' do
       expect { post "/api/v1/users/#{current_user.id}/follow", headers: user_auth_headers(current_user) }.not_to change(Relationship, :count)
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response_json['errors']).to eq ['自分自身はフォローできません']
     end
 

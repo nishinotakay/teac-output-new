@@ -17,7 +17,7 @@ class Api::V1::Users::StocksController < Api::V1::BaseController
       stock.save
       render json: { stock: stock_json(stock) }, status: :created
     else
-      render json: { error: 'すでにストック済みです' }, status: :unprocessable_entity
+      render json: { error: 'すでにストック済みです' }, status: :unprocessable_content
     end
   end
 

@@ -18,7 +18,7 @@ class Api::V1::Users::LearningsController < Api::V1::BaseController
     if learning.save
       render json: { learning: learning_json(learning) }, status: :created
     else
-      render json: { errors: learning.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: learning.errors.full_messages }, status: :unprocessable_content
     end
   end
 

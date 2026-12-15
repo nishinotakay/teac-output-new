@@ -23,7 +23,7 @@ class Api::V1::Users::ChatMessagesController < Api::V1::BaseController
     if chat_message.save
       render json: { chatMessage: chat_message_json(chat_message) }, status: :created
     else
-      render json: { errors: chat_message.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: chat_message.errors.full_messages }, status: :unprocessable_content
     end
   end
 

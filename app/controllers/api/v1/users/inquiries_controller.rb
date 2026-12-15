@@ -21,7 +21,7 @@ class Api::V1::Users::InquiriesController < Api::V1::BaseController
     if inquiry.save
       render json: { inquiry: inquiry_json(inquiry, 0) }, status: :created
     else
-      render json: { errors: inquiry.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: inquiry.errors.full_messages }, status: :unprocessable_content
     end
   end
 

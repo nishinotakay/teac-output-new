@@ -28,7 +28,7 @@ class Api::V1::Users::TweetsController < Api::V1::BaseController
     if tweet.save
       render json: { tweet: tweet_json(tweet) }, status: :created
     else
-      render json: { errors: tweet.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: tweet.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -41,7 +41,7 @@ class Api::V1::Users::TweetsController < Api::V1::BaseController
     if @tweet.update(post: tweet_content_param)
       render json: { tweet: tweet_json(@tweet) }
     else
-      render json: { errors: @tweet.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @tweet.errors.full_messages }, status: :unprocessable_content
     end
   end
 

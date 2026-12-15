@@ -52,7 +52,7 @@ RSpec.describe 'Api::V1::Manager::Tenants', type: :request do
         post '/api/v1/manager/tenants', params: invalid, headers: auth_headers_for(manager)
       end.not_to change(Tenant, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(JSON.parse(response.body)['errors']).to be_present
     end
 
@@ -63,7 +63,7 @@ RSpec.describe 'Api::V1::Manager::Tenants', type: :request do
         post '/api/v1/manager/tenants', params: params, headers: auth_headers_for(manager)
       end.not_to change(Tenant, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it 'テナント名が不正なら管理者も作成されない（422）' do
@@ -71,7 +71,7 @@ RSpec.describe 'Api::V1::Manager::Tenants', type: :request do
         post '/api/v1/manager/tenants', params: params.merge(name: ''), headers: auth_headers_for(manager)
       end.not_to change(Admin.unscoped, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it '未認証なら401' do
@@ -97,7 +97,7 @@ RSpec.describe 'Api::V1::Manager::Tenants', type: :request do
         patch "/api/v1/manager/tenants/#{tenant.id}", params: { name: '' }, headers: auth_headers_for(manager)
       end.not_to(change { tenant.reload.name })
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it 'テナント名が21文字なら422で、名前は変わらない' do
@@ -105,7 +105,7 @@ RSpec.describe 'Api::V1::Manager::Tenants', type: :request do
         patch "/api/v1/manager/tenants/#{tenant.id}", params: { name: 'あ' * 21 }, headers: auth_headers_for(manager)
       end.not_to(change { tenant.reload.name })
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it '存在しないidなら404' do
