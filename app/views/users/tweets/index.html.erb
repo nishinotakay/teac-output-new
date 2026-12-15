@@ -1,4 +1,4 @@
-<%= javascript_pack_tag "users/tweets","users/index_articles_and_dashboards" %>
+<% append_javascript_pack_tag "users/tweets","users/index_articles_and_dashboards" %>
 <% provide(:title, "つぶやき一覧") %>
 <% unless current_admin.present? %>
   <% number_of_comment_notifications = @comment_notifications.count %>

@@ -25,7 +25,7 @@ services:
       - .env
       - dev.env
     environment:
-      WEBPACKER_DEV_SERVER_HOST: webpacker
+      SHAKAPACKER_DEV_SERVER_HOST: webpacker
     # (stdin_open,tty) = コンテナ内でデバックできるようにする
     stdin_open: true
     tty: true
@@ -38,9 +38,9 @@ services:
       - bundle:/usr/local/bundle:cached
       - node_modules:/webapp/node_modules:cached
       - packs:/webapp/public/packs
-    command: bin/webpack-dev-server
+    command: bin/shakapacker-dev-server
     environment:
-      WEBPACKER_DEV_SERVER_HOST: 0.0.0.0
+      SHAKAPACKER_DEV_SERVER_HOST: 0.0.0.0
     ports:
       - "3035:3035"
   db:

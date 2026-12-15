@@ -1,4 +1,4 @@
-<%= javascript_pack_tag "users/index_articles_and_dashboards" %>
+<% append_javascript_pack_tag "users/index_articles_and_dashboards" %>
 
 <% provide(:title,  "動画投稿一覧") %>
 <%= form_tag(users_posts_path, :method => "get") do %>
