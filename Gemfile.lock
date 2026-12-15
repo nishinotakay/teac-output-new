@@ -86,8 +86,8 @@ GEM
     bcrypt (3.1.19)
     bigdecimal (4.1.4)
     bindex (0.8.1)
-    bootsnap (1.16.0)
-      msgpack (~> 1.2)
+    bootsnap (1.27.0)
+      msgpack (~> 1.5)
     bootstrap5-kaminari-views (0.0.1)
       kaminari (>= 0.13)
       rails (>= 3.1)
@@ -120,8 +120,8 @@ GEM
     cucumber-gherkin (26.2.0)
       cucumber-messages (>= 19.1.4, < 22.1)
     cucumber-messages (22.0.0)
-    cuke_modeler (3.19.0)
-      cucumber-gherkin (< 27.0)
+    cuke_modeler (3.31.0)
+      cucumber-gherkin (< 43.0)
     database_cleaner (2.0.2)
       database_cleaner-active_record (>= 2, < 3)
     database_cleaner-active_record (2.2.2)
@@ -305,9 +305,10 @@ GEM
     prism (2.3.0-aarch64-linux-gnu)
     prism (2.3.0-arm64-darwin)
     prism (2.3.0-x86_64-linux-gnu)
-    pry (0.14.2)
+    pry (0.16.1)
       coderay (~> 1.1)
       method_source (~> 1.0)
+      reline (>= 0.6.0)
     pry-rails (0.3.9)
       pry (>= 0.10.4)
     pstore (0.3.0)
@@ -600,7 +601,7 @@ DEPENDENCIES
   webrick
 
 RUBY VERSION
-   ruby 3.4.9p82
+  ruby 4.0.10
 
 BUNDLED WITH
-   2.6.9
+  4.0.20

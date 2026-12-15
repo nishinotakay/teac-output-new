@@ -12,7 +12,7 @@ gem 'enum_help'
 # 画像保存に必要
 gem 'carrierwave'
 
-ruby '3.4.9'
+ruby '4.0.10'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails', branch: 'main'
 gem 'rails', '~> 8.1.4'
