@@ -158,11 +158,11 @@ GEM
     erb (4.0.4.1)
       cgi (>= 0.3.3)
     erubi (1.13.1)
-    factory_bot (6.2.1)
-      activesupport (>= 5.0.0)
-    factory_bot_rails (6.2.0)
-      factory_bot (~> 6.2.0)
-      railties (>= 5.0.0)
+    factory_bot (6.7.0)
+      activesupport (>= 7.0.0)
+    factory_bot_rails (6.5.1)
+      factory_bot (~> 6.5)
+      railties (>= 6.1.0)
     faker (3.2.0)
       i18n (>= 1.8.11, < 2)
     faraday (2.7.12)
@@ -476,7 +476,7 @@ GEM
     snaky_hash (2.0.1)
       hashie
       version_gem (~> 1.1, >= 1.1.1)
-    spring (4.1.1)
+    spring (4.7.0)
     sprockets (4.4.1)
       concurrent-ruby (~> 1.1)
       logger
@@ -587,7 +587,7 @@ DEPENDENCIES
   webrick
 
 RUBY VERSION
-   ruby 3.1.7p261
+   ruby 3.4.9p82
 
 BUNDLED WITH
-   2.2.32
+   2.6.9

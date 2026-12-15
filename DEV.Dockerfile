@@ -1,5 +1,5 @@
 FROM node:24.24.0-bookworm-slim AS node
-FROM ruby:3.1.7-bookworm
+FROM ruby:3.4.9-bookworm
 
 # Debian 12 の apt の Node は 18 で古いため、公式イメージから node・npm・yarn だけを持ってくる
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
