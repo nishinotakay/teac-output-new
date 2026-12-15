@@ -15,11 +15,11 @@ gem 'carrierwave'
 ruby '3.4.9'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails', branch: 'main'
-gem 'rails', '~> 7.2.4'
+gem 'rails', '~> 8.0.5'
 # Use mysql as the database for Active Record
 gem 'mysql2', '~> 0.5'
 # Use Puma as the app server
-gem 'puma', '~> 5.0'
+gem 'puma', '~> 6.6'
 # Use SCSS for stylesheets
 gem 'sass-rails', '>= 6'
 # Transpile app-like JavaScript. Read more: https://github.com/shakacode/shakapacker
@@ -44,7 +44,7 @@ gem 'bootsnap', '>= 1.9.3', require: false
 gem 'devise'
 gem 'devise-bootstrap-views', '~> 1.0'
 gem 'devise-i18n'
-gem 'rails-i18n', '~> 7.0'
+gem 'rails-i18n', '~> 8.0'
 
 gem 'rack-cors'          # CORS 制御
 gem 'jwt'                # JWT 認証

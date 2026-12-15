@@ -183,8 +183,9 @@ Rails.application.routes.draw do
         get 'index_user', on: :member
       end
       resources :payments, only: [:index]
-      resource :relationships, only: [:index, :create, :destroy]
-        get :followings, :followers, on: :member
+      resource :relationships, only: [:create, :destroy]
+      get :followings, on: :member
+      get :followers,  on: :member
     end
     resources :users, only: [:show]
     resources :posts do
