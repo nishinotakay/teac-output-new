@@ -11,7 +11,7 @@ Bundler.require(*Rails.groups)
 module App
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 6.1
+    config.load_defaults 7.0
     # 6.1 形式のキャッシュは Rails 7.2 で読めなくなるため、形式だけ先に上げる
     config.active_support.cache_format_version = 7.1
 
