@@ -65,7 +65,10 @@ group :development, :test do
   gem 'rails-erd'
   # コードフォーマッター
   gem 'rubocop'
+  gem 'rubocop-capybara'
+  gem 'rubocop-factory_bot'
   gem 'rubocop-rspec'
+  gem 'rubocop-rspec_rails'
   # コンソールツール
   gem 'database_cleaner'
   gem 'factory_bot_rails'

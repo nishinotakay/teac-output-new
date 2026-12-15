@@ -1,7 +1,8 @@
-require:
+plugins:
+  - rubocop-capybara
+  - rubocop-factory_bot
   - rubocop-rspec
-  # rubocop 1.55 は StringIO を読み込まずに使い、Rails 7.1 の gem の組み合わせでは一部の検査が落ちるため
-  - stringio
+  - rubocop-rspec_rails
 
 AllCops:
   TargetRubyVersion: 3.1
@@ -243,7 +244,9 @@ RSpec/AnyInstance:
   Enabled: false
 
 # ファイルパスのチェックを無効化
-RSpec/FilePath:
+RSpec/SpecFilePathFormat:
+  Enabled: false
+RSpec/SpecFilePathSuffix:
   Enabled: false
 
 # contextのprefixチェックを無効化
