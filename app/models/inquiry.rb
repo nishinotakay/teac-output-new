@@ -3,7 +3,7 @@ class Inquiry < ApplicationRecord
   belongs_to :tenant
   has_many :inquiry_messages, dependent: :destroy
 
-  enum status: { unanswered: 0, in_progress: 1, closed: 2 }
+  enum :status, { unanswered: 0, in_progress: 1, closed: 2 }
 
   scope :in_current_tenant, -> { Current.tenant ? where(tenant: Current.tenant) : all }
   default_scope { in_current_tenant }

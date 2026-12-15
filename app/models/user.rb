@@ -45,7 +45,7 @@ class User < ApplicationRecord
   validates :profile, length: { maximum: 200 } # 追記
   validates :uid, uniqueness: { scope: :provider }, allow_nil: true
 
-  enum gender: { male: 0, female: 1, other: 2 }
+  enum :gender, { male: 0, female: 1, other: 2 }
 
   def self.sort_filter(order, filter)
     artcl_min = filter[:articles_min].blank? ? 0 : filter[:articles_min]
