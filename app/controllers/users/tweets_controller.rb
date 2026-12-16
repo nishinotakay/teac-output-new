@@ -44,7 +44,10 @@ module Users
     def update
       if @tweet.update(tweet_params)
         flash[:success] = '編集成功しました。'
-        redirect_to users_tweets_url
+        respond_to do |format|
+          format.js { render js: "window.location.assign('#{users_tweets_url}');" }
+          format.html { redirect_to users_tweets_url }
+        end
       else
         respond_to do |format|
           format.js { render 'edit.js.erb' }
