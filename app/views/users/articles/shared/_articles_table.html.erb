@@ -58,7 +58,7 @@
                   <td class="link-td" id="article-subtitle" onclick='window.location="<%= users_article_path(id: article.id, dashboard: dashboard) %>"'><%= article.sub_title %></td>
                   <% if !dashboard %>
                     <% if article.admin.present? %>
-                      <td class="link-td" id="article-authur" onclick='window.location="<%= admins_article_path(id: article.id, dashboard: dashboard) %>"'><%= article.admin.name %></td>
+                      <td class="link-td" id="article-authur" onclick='window.location="<%= users_article_path(id: article.id, dashboard: dashboard) %>"'><%= article.admin.name %></td>
                     <% else %>
                       <td class="link-td" id="article-authur" onclick='window.location="<%= users_article_path(id: article.id, dashboard: dashboard) %>"'><%= article.user.name %></td>
                     <% end %>
