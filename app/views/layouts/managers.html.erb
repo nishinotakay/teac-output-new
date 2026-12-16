@@ -21,7 +21,7 @@
     </script>
   </head>
 
-  <body class="hold-transition sidebar-mini" id="<%= page_body_id(params) %>">
+  <body class="hold-transition sidebar-mini" id="<%= page_body_id(params) %>" data-turbolinks="false">
     <% if params[:controller] != "managers/sessions" %>
       <div class="wrapper">
           <%= render "layouts/managers/header" %>

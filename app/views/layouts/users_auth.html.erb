@@ -12,7 +12,7 @@
     <%= javascript_pack_tag 'data-turbolinks-track': 'reload' %>
   </head>
 
-  <body class="register-page" id="<%= page_body_id(params) %>">
+  <body class="register-page" id="<%= page_body_id(params) %>" data-turbolinks="false">
     <%= render "layouts/flash" %>
     <%= render "devise/shared/error_messages", resource: resource %>
     <%= yield %>
