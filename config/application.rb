@@ -11,7 +11,9 @@ Bundler.require(*Rails.groups)
 module App
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.1
+    config.load_defaults 7.2
+    # YJIT はメモリ使用量が増えるため、本番の dyno に余裕があるか確かめるまで無効のままにする
+    config.yjit = false
 
     config.i18n.default_locale = :ja
     config.i18n.load_path += Dir[Rails.root.join('config', 'locales', '**', '*.{rb, yml}').to_s]
