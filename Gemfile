@@ -85,7 +85,7 @@ group :development do
   # Display performance information such as SQL time and flame graphs for each request in your browser.
   # Can be configured to work on production as well see: https://github.com/MiniProfiler/rack-mini-profiler/blob/master/README.md
   gem 'listen', '~> 3.3'
-  gem 'rack-mini-profiler', '~> 2.0'
+  gem 'rack-mini-profiler', '~> 4.0'
   # Spring speeds up development by keeping your application running in the background. Read more: https://github.com/rails/spring
   gem 'spring'
 end
@@ -94,7 +94,7 @@ group :test do
   # Adds support for Capybara system testing and selenium driver
   # 結合テスト用ツール
   gem 'capybara'
-  gem 'launchy', '~> 2.4.3' # 追記
+  gem 'launchy', '~> 3.1'
   gem 'selenium-webdriver'
   gem 'turnip'
   gem 'webdrivers' # 追記
