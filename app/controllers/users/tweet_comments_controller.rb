@@ -15,12 +15,13 @@ module Users
 
     def destroy
       @tweet = Tweet.find(params[:tweet_id])
-      @tweet_comment = current_user.tweet_comments.find_by(tweet_id: @tweet.id)
-      if @tweet_comment.destroy
-        redirect_to users_tweet_path(@tweet_comment), notice: 'コメントを削除しました。'
+      @tweet_comment = current_user.tweet_comments.find_by(id: params[:id], tweet_id: @tweet.id)
+      if @tweet_comment.nil?
+        redirect_to users_tweet_path(@tweet), alert: 'コメントが見つかりませんでした。'
+      elsif @tweet_comment.destroy
+        redirect_to users_tweet_path(@tweet), notice: 'コメントを削除しました。'
       else
-        flash.now[:alert] = 'コメント削除に失敗しました'
-        render users_tweet_path(@tweet_comment)
+        redirect_to users_tweet_path(@tweet), alert: 'コメント削除に失敗しました'
       end
     end
 
@@ -34,7 +35,7 @@ module Users
       else
         flash[:danger] = 'コメントの更新に失敗しました。'
       end
-      redirect_to users_tweet_path(@tweet_comment)
+      redirect_to users_tweet_path(@tweet)
     end
 
     # 未確認の通知を確認するアクション
