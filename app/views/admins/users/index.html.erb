@@ -30,9 +30,9 @@
               <tr>
                 <td><%= user.name %></td>
                 <td><%= user.email %></td>
-                <td><%= link_to user.articles.count, users_dash_boards_path(user_id: user.id), style: "text-decoration: none;" %></td>
-                <td><%= link_to user.posts.count, index_user_users_user_posts_path(user.id), style: "text-decoration: none;" %></td>
-                <td><%= link_to user.tweets.count, index_user_users_tweet_path(id: user.id), style: "text-decoration: none;" %></td>
+                <td><%= link_to @article_counts.fetch(user.id, 0), users_dash_boards_path(user_id: user.id), style: "text-decoration: none;" %></td>
+                <td><%= link_to @post_counts.fetch(user.id, 0), index_user_users_user_posts_path(user.id), style: "text-decoration: none;" %></td>
+                <td><%= link_to @tweet_counts.fetch(user.id, 0), index_user_users_tweet_path(id: user.id), style: "text-decoration: none;" %></td>
                 <td>
                   <button class="btn" data-bs-toggle="dropdown" style="width: 66.5px" >︙</button>
                   <ul class="dropdown-menu">

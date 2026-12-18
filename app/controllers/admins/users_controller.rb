@@ -36,6 +36,10 @@ module Admins
                else
                  User.all&.page(params[:page])&.per(30)
                end
+      user_ids = @users.map(&:id)
+      @article_counts = Article.where(user_id: user_ids).group(:user_id).count
+      @post_counts = Post.where(user_id: user_ids).group(:user_id).count
+      @tweet_counts = Tweet.where(user_id: user_ids).group(:user_id).count
     end
 
     def admins_show
