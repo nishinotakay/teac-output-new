@@ -13,7 +13,8 @@ if(/chat_rooms\/\d+/.test(location.pathname)) { // ルームの画面（/chat_ro
   
     received(data) {
       const chatMessages = document.getElementById('chat-messages');
-      chatMessages.insertAdjacentHTML('beforeend', data['render_chat_message'] || data['chat_message']);
+      const sentByMe = String(data['sender_id']) === chatMessages.dataset.currentUserId;
+      chatMessages.insertAdjacentHTML('beforeend', sentByMe ? data['sender_html'] : data['receiver_html']);
     },
   
     speak: function(chat_message, chat_room_id) { // ここでspeakというカスタム関数を定義
