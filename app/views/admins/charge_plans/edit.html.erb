@@ -2,6 +2,7 @@
 <h2 class="text-center mb-5">受講料金 編集</h2>
 
 <%= form_with model: @charge_plan, url: admins_charge_plan_path, local: true do |f| %>
+  <%= render 'layouts/error_messages', model: f.object %>
   <div class="field mt-3">
     <%= f.label :price %>
     <%= f.number_field :price, id: "price_field", step: "100", min: "0", data: { default: '0' }, class: 'text-center form-control-sm price' %>
