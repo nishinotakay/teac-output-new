@@ -45,6 +45,7 @@ class ApplicationController < ActionController::Base
   end
 
   def set_profile_image
-    @user_profile_image = current_user.profile&.image.present? ? current_user.profile.image : "user_default.png"
+    profile = Profile.with_attached_image.find_by(user_id: current_user.id)
+    @user_profile_image = profile&.image.present? ? profile.image : "user_default.png"
   end
 end
