@@ -38,12 +38,12 @@ class Api::V1::Admin::CategoriesController < Api::V1::BaseController
     else
       render json: {
         errors: category.errors.full_messages
-      }, status: :unprocessable_entity
+      }, status: :unprocessable_content
     end
   rescue ActiveRecord::RecordNotUnique
     render json: {
       errors: ['このコースには同じ名前のカテゴリーがすでに存在します']
-    }, status: :unprocessable_entity
+    }, status: :unprocessable_content
   end
 
   def create
@@ -62,12 +62,12 @@ class Api::V1::Admin::CategoriesController < Api::V1::BaseController
     else
       render json: {
         errors: category.errors.full_messages
-      }, status: :unprocessable_entity
+      }, status: :unprocessable_content
     end
   rescue ActiveRecord::RecordNotUnique
     render json: {
       errors: ['このコースには同じ名前のカテゴリーがすでに存在します']
-    }, status: :unprocessable_entity
+    }, status: :unprocessable_content
   end
 
 
@@ -81,7 +81,7 @@ class Api::V1::Admin::CategoriesController < Api::V1::BaseController
     if category.destroy
       head :no_content
     else
-      render json: { errors: category.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: category.errors.full_messages }, status: :unprocessable_content
     end
   end
 

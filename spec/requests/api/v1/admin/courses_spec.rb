@@ -132,7 +132,7 @@ RSpec.describe 'コースのCRUD API', type: :request do
         delete "#{path}/#{course.id}", headers: headers
       }.not_to change(Course.unscoped, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(JSON.parse(response.body)['errors']).not_to be_empty
       expect(course.reload.name).to eq('削除対象')
       expect(category.reload.course_id).to eq(course.id)

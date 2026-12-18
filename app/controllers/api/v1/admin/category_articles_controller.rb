@@ -55,9 +55,9 @@ class Api::V1::Admin::CategoryArticlesController < Api::V1::BaseController
   rescue ActiveRecord::RecordNotFound
     render_not_found('カテゴリーまたは記事')
   rescue ActiveRecord::RecordInvalid => error
-    render json: { errors: error.record.errors.full_messages }, status: :unprocessable_entity
+    render json: { errors: error.record.errors.full_messages }, status: :unprocessable_content
   rescue ActiveRecord::RecordNotUnique
-    render json: { errors: ['この記事はすでにカテゴリーに紐付いています'] }, status: :unprocessable_entity
+    render json: { errors: ['この記事はすでにカテゴリーに紐付いています'] }, status: :unprocessable_content
   end
 
   def destroy

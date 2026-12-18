@@ -38,7 +38,7 @@ RSpec.describe 'カテゴリー削除API', type: :request do
 
     expect { delete path, headers: headers }.not_to change(Category.unscoped, :count)
 
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(JSON.parse(response.body)['errors']).not_to be_empty
     expect(category.reload.name).to eq('削除対象')
     expect(target_link.reload.article_id).to eq(article.id)
