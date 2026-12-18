@@ -9,9 +9,9 @@ Rails.application.config.after_initialize do
     key_generator = ActiveSupport::KeyGenerator.new(
       secret_key_base, iterations: 1000, hash_digest_class: OpenSSL::Digest::SHA1
     )
-    key_len = ActiveSupport::MessageEncryptor.key_len
+    encrypted_cookie_key_length = ActiveSupport::MessageEncryptor.key_len
 
-    old_encrypted_secret = key_generator.generate_key(authenticated_encrypted_cookie_salt, key_len)
+    old_encrypted_secret = key_generator.generate_key(authenticated_encrypted_cookie_salt, encrypted_cookie_key_length)
     old_signed_secret = key_generator.generate_key(signed_cookie_salt)
 
     cookies.rotate :encrypted, old_encrypted_secret
