@@ -413,7 +413,7 @@ RSpec.describe '/posts', type: :request do
 
         it '動画にリダイレクトすること' do
           patch users_post_url(valid_user_post), params: { post: new_valid_post }
-          expect(response).to redirect_to(users_posts_url(valid_user_post))
+          expect(response).to redirect_to(users_post_url(valid_user_post))
         end
       end
 
@@ -478,7 +478,7 @@ RSpec.describe '/posts', type: :request do
 
         it '動画にリダイレクトすること' do
           patch admins_post_url(valid_admin_post), params: { post: new_valid_post }
-          expect(response).to redirect_to(admins_posts_url(valid_admin_post))
+          expect(response).to redirect_to(admins_post_url(valid_admin_post))
         end
       end
 
@@ -525,6 +525,13 @@ RSpec.describe '/posts', type: :request do
       it '動画の一覧にリダイレクトすること' do
         delete users_post_url(valid_user_post)
         expect(response).to redirect_to(users_posts_url)
+      end
+
+      it '動画についたいいねも削除すること' do
+        create(:like, user: user, post: valid_user_post)
+        expect {
+          delete users_post_url(valid_user_post)
+        }.to change(Like, :count).by(-1)
       end
     end
 
