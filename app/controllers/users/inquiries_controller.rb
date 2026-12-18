@@ -1,7 +1,7 @@
 module Users
   class InquiriesController < Users::Base
     def index
-      @inquiry = Inquiry.all
+      @inquiry = current_user.inquiries
     end
 
     def show; end
