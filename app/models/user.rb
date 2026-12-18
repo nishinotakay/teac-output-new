@@ -125,10 +125,6 @@ class User < ApplicationRecord
     followings.include?(user)
   end
 
-  def completed?(article)
-    learning_status.exists?(learned_article_id: article.id, completed: true)
-  end 
-
   def cancelled?
     cancelled_at.present?
   end

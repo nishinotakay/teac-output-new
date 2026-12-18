@@ -30,4 +30,29 @@ RSpec.describe 'Admins::Learnings' do
       end
     end
   end
+
+  describe 'GET /admins/learnings' do
+    let!(:e_learning_articles) { create_list(:article, 11, admin: admin, article_type: 'e-learning') } # rubocop:disable FactoryBot/ExcessiveCreateList -- 1 ページ 10 件の境目を越えるため 11 件要る
+
+    before(:each) { sign_in admin }
+
+    def complete!(articles)
+      articles.each { |article| Learning.create!(admin_id: admin.id, learned_article_id: article.id, completed: true) }
+    end
+
+    it '10 件目を読み終えていなければ、2 ページ目の先頭（11 件目）は開けない' do
+      complete!(e_learning_articles.first(9))
+      get admins_learnings_path(page: 2)
+
+      expect(response.body).not_to include admins_learning_path(id: e_learning_articles.last.id)
+      expect(response.body).to include 'disabled>記事を読む'
+    end
+
+    it '10 件目まで読み終えていれば、2 ページ目の先頭（11 件目）を開ける' do
+      complete!(e_learning_articles.first(10))
+      get admins_learnings_path(page: 2)
+
+      expect(response.body).to include admins_learning_path(id: e_learning_articles.last.id)
+    end
+  end
 end
