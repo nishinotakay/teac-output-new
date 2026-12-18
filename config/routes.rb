@@ -94,7 +94,17 @@ Rails.application.routes.draw do
         resources :articles,  only: [:index, :show, :create, :update, :destroy]
         resources :posts,     only: [:index, :show, :create, :update, :destroy]
         resources :learnings, only: [:index, :create]
-        resources :courses,  only: [:index, :create, :update, :destroy]
+        resources :courses, only: [:index, :create, :update, :destroy] do
+          resources :categories, only: [:index, :create, :update, :destroy] do
+            get :articles, on: :member
+          end
+        end
+        resources :categories, only: [] do
+          resources :articles,
+                    only: [:create, :destroy],
+                    controller: 'category_articles'
+        end
+
         resources :inquiries, only: %i[index show update] do
           patch :read, on: :member
           resources :messages, only: %i[index create], controller: 'inquiry_messages'

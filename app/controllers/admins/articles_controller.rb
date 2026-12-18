@@ -17,7 +17,8 @@ module Admins
         order:    params[:order]
       }
   
-      @articles = Article.paginated_and_sort_filter(filter).page(params[:page])
+      @articles = Article.paginated_and_sort_filter(filter).page(params[:page]).per(30)
+      @paginate = true
     end
 
     def show; end
