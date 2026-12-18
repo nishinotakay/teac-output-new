@@ -36,6 +36,15 @@ RSpec.describe 'Users::TweetComments' do
   end
 
   describe 'POST /users/tweets/:tweet_id/tweet_comments' do
+    # Rails 7.2 以降は設定済みの :inline のままになり、have_enqueued_mail が使えないため
+    around(:each) do |example|
+      original_adapter = ActiveJob::Base.queue_adapter
+      ActiveJob::Base.queue_adapter = :test
+      example.run
+    ensure
+      ActiveJob::Base.queue_adapter = original_adapter
+    end
+
     def post_comment(target_tweet, content)
       comment_params = { content: content, tweet_id: target_tweet.id, recipient_id: target_tweet.user_id }
       post users_tweet_tweet_comments_path(target_tweet), params: { tweet_comment: comment_params }
