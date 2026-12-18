@@ -91,7 +91,8 @@ GEM
     bootstrap5-kaminari-views (0.0.1)
       kaminari (>= 0.13)
       rails (>= 3.1)
-    brakeman (6.0.1)
+    brakeman (8.1.1)
+      racc
     builder (3.3.0)
     bullet (8.3.1)
       activesupport (>= 3.0.0)
