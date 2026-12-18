@@ -57,14 +57,17 @@ class User < ApplicationRecord
   
     users = where(["name like ? and email like ?", "%#{filter[:name]}%", "%#{filter[:email]}%"])
       .left_joins(:articles).left_joins(:posts).left_joins(:tweets).group("users.id")
-      .having("count(articles.id) between ? and ?", artcl_min, artcl_max)
-      .having("count(posts.id) between ? and ?", posts_min, posts_max)
-      .having("count(tweets.id) between ? and ?", tweets_min, tweets_max)
-    
-    if order[0] == :articles || order[0] == :posts || order[0] == :tweets
-      users.order("COUNT(#{order[0].to_s}.id) #{order[1]}")
+      .having("count(distinct articles.id) between ? and ?", artcl_min, artcl_max)
+      .having("count(distinct posts.id) between ? and ?", posts_min, posts_max)
+      .having("count(distinct tweets.id) between ? and ?", tweets_min, tweets_max)
+    direction = order[1].to_s.upcase == 'ASC' ? :asc : :desc
+    counted_models = { articles: Article, posts: Post, tweets: Tweet }
+
+    if counted_models.key?(order[0])
+      posted_count = Arel::Nodes::Count.new([counted_models[order[0]].arel_table[:id]], true)
+      users.order(posted_count.public_send(direction))
     else
-      users.order(order[0] => order[1])
+      users.order(order[0] => direction)
     end
   end  
 

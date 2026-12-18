@@ -1,8 +1,8 @@
 module Admins
   class UsersController < Admins::Base
     require 'date'
-    before_action :authenticate_admin!, only: %i[show edit update destroy admins_show]
-    before_action :set_user, only: %i[show edit update destroy]
+    before_action :authenticate_admin!, only: %i[show admins_show]
+    before_action :set_user, only: %i[show]
 
     def show
       @profile = @user.profile
@@ -45,10 +45,6 @@ module Admins
 
     def set_user
       @user = User.find(params[:id])
-    end
-
-    def users_params
-      params.require(:user).permit(:name, :email, :password)
     end
   end
 end
