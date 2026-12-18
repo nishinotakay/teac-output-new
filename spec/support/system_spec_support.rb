@@ -4,5 +4,6 @@ module SystemSpecSupport
     fill_in 'user[email]', with: user.email
     fill_in 'user[password]', with: user.password
     click_button 'ログイン'
+    expect(page).to have_content 'ログインしました。'
   end
 end
