@@ -1,7 +1,8 @@
 import consumer from "./consumer"
 
-if(/chat_rooms/.test(location.pathname)) { // このif分岐内でappChatRoomを定義しないと、全てのページでWebSocket通信が実行されてしまう。linkに/chat_rooms/を含む場合、ということ。
-  const appChatRoom = consumer.subscriptions.create("ChatRoomChannel", {
+if(/chat_rooms\/\d+/.test(location.pathname)) { // ルームの画面（/chat_rooms/:id）だけで、そのルームを購読する。
+  const chatRoomId = location.pathname.match(/chat_rooms\/(\d+)/)[1];
+  const appChatRoom = consumer.subscriptions.create({ channel: "ChatRoomChannel", chat_room_id: chatRoomId }, {
     connected() {
       // これはWebSocketの通信の状態を表すオブジェクト属性の一つ。サーバー上でサブスクリプションを使用する準備ができたら呼び出される。使用用途の詳細は Railsガイド7.1 みて。今後使えそう
     },
@@ -12,7 +13,8 @@ if(/chat_rooms/.test(location.pathname)) { // このif分岐内でappChatRoomを
   
     received(data) {
       const chatMessages = document.getElementById('chat-messages');
-      chatMessages.insertAdjacentHTML('beforeend', data['render_chat_message'] || data['chat_message']);
+      const sentByMe = String(data['sender_id']) === chatMessages.dataset.currentUserId;
+      chatMessages.insertAdjacentHTML('beforeend', sentByMe ? data['sender_html'] : data['receiver_html']);
     },
   
     speak: function(chat_message, chat_room_id) { // ここでspeakというカスタム関数を定義

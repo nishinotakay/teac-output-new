@@ -77,7 +77,7 @@ RSpec.describe 'Api::V1::Users::Inquiries' do
         post '/api/v1/inquiries', params: { subject: 'あ' * 81, content: '内容' }, headers: user_auth_headers(student)
       }.not_to change(Inquiry, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response_json['errors']).to include '件名は80文字以内で入力してください'
     end
   end

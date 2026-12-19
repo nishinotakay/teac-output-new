@@ -24,8 +24,10 @@ module Managers
     def show; end
 
     def destroy
-      if @tenant.destroy!
+      if @tenant.destroy
         flash[:notice] = "#{@tenant.name}を削除しました。"
+      else
+        flash[:error] = @tenant.errors.full_messages
       end
       redirect_to managers_tenants_url
     end

@@ -94,7 +94,7 @@ RSpec.describe 'Api::V1::Users::ChatRooms' do
 
     it '自分自身を指定したら 422 を返し、部屋を作らない' do
       expect { post '/api/v1/chat_rooms', params: { user_id: current_user.id }, headers: user_auth_headers(current_user) }.not_to change(ChatRoom, :count)
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it '別のスクールの受講生なら 404 を返し、部屋を作らない' do

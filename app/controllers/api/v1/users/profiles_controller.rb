@@ -21,7 +21,7 @@ class Api::V1::Users::ProfilesController < Api::V1::BaseController
     if profile.update(profile_params)
       render json: { profile: profile_json(profile) }
     else
-      render json: { errors: profile.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: profile.errors.full_messages }, status: :unprocessable_content
     end
   end
 

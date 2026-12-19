@@ -1,4 +1,5 @@
-<%= javascript_pack_tag 'users/chat_room' %>
+<% append_javascript_pack_tag 'users/chat_room' %>
+<% append_stylesheet_pack_tag 'users/chat_room' %>
 <div class="chat-room-show-page">
   <nav class="navbar navbar-light chat-room-header">
     <div class="chat-room-partner">
@@ -7,7 +8,7 @@
       </span>
     </div>
   </nav>
-  <div id='chat-messages' class="chat-messages-container">
+  <div id='chat-messages' class="chat-messages-container" data-current-user-id="<%= current_user.id %>">
     <%= render @chat_messages %>
   </div>
   <div class="chat-messages-spacer"></div>

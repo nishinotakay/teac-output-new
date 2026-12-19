@@ -16,7 +16,7 @@ class Api::V1::Users::TweetCommentsController < Api::V1::BaseController
     if comment.save
       render json: { comment: comment_json(comment) }, status: :created
     else
-      render json: { errors: comment.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: comment.errors.full_messages }, status: :unprocessable_content
     end
   end
 

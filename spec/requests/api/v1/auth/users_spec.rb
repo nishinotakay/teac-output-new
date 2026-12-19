@@ -193,7 +193,7 @@ RSpec.describe 'Api::V1::Auth::Users', type: :request do
           }
         end.not_to change(User, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
 
@@ -209,7 +209,7 @@ RSpec.describe 'Api::V1::Auth::Users', type: :request do
           }
         end.not_to change(User, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
 
@@ -231,14 +231,14 @@ RSpec.describe 'Api::V1::Auth::Users', type: :request do
 
         expect { post '/api/v1/auth/signup', params: birthday_params }.not_to change(User, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       it '生年月日が日付でなければ 422 を返し、ユーザーもプロフィールも作成しない' do
         expect { post '/api/v1/auth/signup', params: birthday_params.merge(birthday: 'abc') }
           .not_to change(User, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(Profile.count).to eq(0)
       end
     end

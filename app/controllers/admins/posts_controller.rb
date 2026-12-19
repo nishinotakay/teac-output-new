@@ -5,7 +5,7 @@ module Admins
     before_action :prevent_url, only: %i[edit update destroy]
 
     def index
-      @posts = Post.filtered_and_ordered_posts(params, params[:page], 30)
+      @posts = Post.includes(:likes, :post_comments).filtered_and_ordered_posts(params, params[:page], 30)
 
       respond_to do |format|
         format.html
@@ -48,7 +48,7 @@ module Admins
       url = params[:post][:youtube_url].last(11)
       @post.youtube_url = url
       if @post.update(post_params)
-        redirect_to admins_posts_path(@post), flash: { success: '動画情報を更新しました' }
+        redirect_to admins_post_path(@post), flash: { success: '動画情報を更新しました' }
       else
         render :edit
       end

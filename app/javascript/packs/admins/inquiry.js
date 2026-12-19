@@ -31,7 +31,7 @@ $(function(){
 
   function search_order(search){
     var keys = ["ord_created_at"]
-    var order = 'ord_created_at'
+    var order = 'ord_created_at=DESC'
     $.each(keys, function(){
       if(search.indexOf(this) >= 0){
         order = search.indexOf("DESC") != -1 ? this + '=DESC' : this + '=ASC'

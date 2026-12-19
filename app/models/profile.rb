@@ -8,7 +8,7 @@ class Profile < ApplicationRecord
   validates :birthday, presence: true, on: :signup
 
 
-  enum gender: { male: 0, female: 1, other: 2 }
+  enum :gender, { male: 0, female: 1, other: 2 }
 
   def self.get_sort_and_filter_params(params)
     order = {

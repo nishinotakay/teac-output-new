@@ -74,7 +74,7 @@ class Article < ApplicationRecord
     finish = Time.zone.parse(filter[:finish].presence || Date.current.to_s).end_of_day
     
     left_joins(:user, :admin, :stocks)
-      .includes(:admin, :user, :article_comments)
+      .includes(:admin, :user, :article_comments, :likes)
       .where(['title LIKE ? AND sub_title LIKE ? AND content LIKE ?',
               "%#{filter[:title]}%", "%#{filter[:subtitle]}%", "%#{filter[:content]}%"])
       .where('articles.created_at BETWEEN ? AND ?', start, finish)
@@ -118,7 +118,7 @@ class Article < ApplicationRecord
     end
 
     def set_tenant_from_owner
-      self.tenant ||= user&.tenant || admin&.tenant
+      self.tenant_id ||= user&.tenant_id || admin&.tenant_id
     end
 end
 

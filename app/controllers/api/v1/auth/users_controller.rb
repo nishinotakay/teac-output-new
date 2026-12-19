@@ -12,7 +12,7 @@ class Api::V1::Auth::UsersController < Api::V1::BaseController
       token = JwtHelper.encode(id: user.id, role: 'user')
       render json: { token: token, user: user_json(user) }, status: :created
     else
-      render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: user.errors.full_messages }, status: :unprocessable_content
     end
   end
 

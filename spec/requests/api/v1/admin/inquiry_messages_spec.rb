@@ -97,7 +97,7 @@ RSpec.describe 'Api::V1::Admin::InquiryMessages' do
         post "/api/v1/admin/inquiries/#{inquiry.id}/messages", params: { content: 'あ' * 801 }, headers: admin_auth_headers(teacher)
       }.not_to change(InquiryMessage, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response_json['errors']).to include 'メッセージは800文字以内で入力してください'
     end
 

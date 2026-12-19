@@ -2,24 +2,26 @@ class ChatMessageBroadcastJob < ApplicationJob
   queue_as :default
 
   def perform(chat_message)
-    chat_room_user = find_chat_room_user(chat_message.chat_room, chat_message.user)
-    ActionCable.server.broadcast 'chat_room_channel', { chat_message: render_chat_message(chat_message, chat_room_user) } # この処理で サーバーのchat_room_channel に chat_message がブロードキャストされ、相手側で高速表示される。
+    sender = chat_message.user
+    receiver = find_chat_room_user(chat_message.chat_room, sender)
+    # 送った人と受け取った人で見た目（左右・アイコン）が違うため、両方を作って配り、画面の側で選ぶ。
+    ChatRoomChannel.broadcast_to chat_message.chat_room, {
+      sender_id:     sender.id,
+      sender_html:   render_chat_message(chat_message, sender),
+      receiver_html: receiver && render_chat_message(chat_message, receiver)
+    }
   end
 
   private
 
-    def render_chat_message(chat_message, chat_room_user)
+    def render_chat_message(chat_message, viewer)
       ApplicationController.renderer.render(
         partial: 'users/chat_messages/chat_message',
-        locals: {
-          chat_message: chat_message,
-          current_user: chat_message.user,
-          chat_room_user: chat_room_user
-        }
+        locals:  { chat_message: chat_message, current_user: viewer }
       )
     end
 
     def find_chat_room_user(chat_room, current_user)
-      chat_room.chat_room_users.where.not(user_id: current_user.id).first.user
+      chat_room.chat_room_users.where.not(user_id: current_user.id).first&.user
     end
 end

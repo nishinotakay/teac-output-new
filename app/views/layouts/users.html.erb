@@ -3,11 +3,13 @@
   <head>
     <title>App</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="turbolinks-visit-control" content="reload">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
-    <%= stylesheet_pack_tag 'users', media: 'all', 'data-turbolinks-track': 'reload' %>
-    <%= javascript_pack_tag 'users', 'data-turbolinks-track': 'reload' %>
+    <%= stylesheet_pack_tag 'users', 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
+    <% prepend_javascript_pack_tag 'users', 'application' %>
+    <%= javascript_pack_tag 'data-turbolinks-track': 'reload' %>
     <script src='https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML'></script>
     <%# <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script> %>
     <script src="https://js.stripe.com/v3/"></script>
@@ -22,7 +24,7 @@
     <%# <script src="http://andywer.github.io/drag-mock/drag-mock.min.js"></script>      %>
   </head>
 
-  <body class="hold-transition sidebar-mini" id="<%= page_body_id(params) %>">
+  <body class="hold-transition sidebar-mini" id="<%= page_body_id(params) %>" data-turbolinks="false">
     <div class="wrapper">
       <%= render "layouts/users/header" %>
       <%= render "layouts/users/side" %>
@@ -38,7 +40,7 @@
             </div><!-- /.row -->
           </div><!-- /.container-fluid -->
         </div>
-        <%= render template: "layouts/application" %>
+        <%= yield %>
         <%= debug(params) if Rails.env.development? %>
       </div>
       <%= render "layouts/users/control_side" %>

@@ -84,7 +84,7 @@ RSpec.describe 'Api::V1::Users::Folders', type: :request do
 
         post '/api/v1/folders', params: { name: name }, headers: user_auth_headers(current_user)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(current_user.folders.count).to eq(2)
       end
     end
@@ -108,7 +108,7 @@ RSpec.describe 'Api::V1::Users::Folders', type: :request do
     it '「未分類」なら 422 を返し、名前を変えない' do
       patch "/api/v1/folders/#{default_folder.id}", params: { name: 'その他' }, headers: user_auth_headers(current_user)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(default_folder.reload.name).to eq('未分類')
     end
 
@@ -117,7 +117,7 @@ RSpec.describe 'Api::V1::Users::Folders', type: :request do
 
       patch "/api/v1/folders/#{ruby_folder.id}", params: { name: 'Rails' }, headers: user_auth_headers(current_user)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(ruby_folder.reload.name).to eq('Ruby')
     end
   end
@@ -144,7 +144,7 @@ RSpec.describe 'Api::V1::Users::Folders', type: :request do
     it '「未分類」なら 422 を返し、消さない' do
       delete "/api/v1/folders/#{default_folder.id}", headers: user_auth_headers(current_user)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(Folder.exists?(default_folder.id)).to be(true)
     end
   end

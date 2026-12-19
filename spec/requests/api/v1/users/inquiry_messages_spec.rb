@@ -83,7 +83,7 @@ RSpec.describe 'Api::V1::Users::InquiryMessages' do
         post "/api/v1/inquiries/#{inquiry.id}/messages", params: { content: '   ' }, headers: user_auth_headers(student)
       }.not_to change(InquiryMessage, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response_json['errors']).to include 'メッセージを入力してください'
     end
 

@@ -45,7 +45,7 @@ class User < ApplicationRecord
   validates :profile, length: { maximum: 200 } # 追記
   validates :uid, uniqueness: { scope: :provider }, allow_nil: true
 
-  enum gender: { male: 0, female: 1, other: 2 }
+  enum :gender, { male: 0, female: 1, other: 2 }
 
   def self.sort_filter(order, filter)
     artcl_min = filter[:articles_min].blank? ? 0 : filter[:articles_min]
@@ -57,14 +57,17 @@ class User < ApplicationRecord
   
     users = where(["name like ? and email like ?", "%#{filter[:name]}%", "%#{filter[:email]}%"])
       .left_joins(:articles).left_joins(:posts).left_joins(:tweets).group("users.id")
-      .having("count(articles.id) between ? and ?", artcl_min, artcl_max)
-      .having("count(posts.id) between ? and ?", posts_min, posts_max)
-      .having("count(tweets.id) between ? and ?", tweets_min, tweets_max)
-    
-    if order[0] == :articles || order[0] == :posts || order[0] == :tweets
-      users.order("COUNT(#{order[0].to_s}.id) #{order[1]}")
+      .having("count(distinct articles.id) between ? and ?", artcl_min, artcl_max)
+      .having("count(distinct posts.id) between ? and ?", posts_min, posts_max)
+      .having("count(distinct tweets.id) between ? and ?", tweets_min, tweets_max)
+    direction = order[1].to_s.upcase == 'ASC' ? :asc : :desc
+    counted_models = { articles: Article, posts: Post, tweets: Tweet }
+
+    if counted_models.key?(order[0])
+      posted_count = Arel::Nodes::Count.new([counted_models[order[0]].arel_table[:id]], true)
+      users.order(posted_count.public_send(direction))
     else
-      users.order(order[0] => order[1])
+      users.order(order[0] => direction)
     end
   end  
 
@@ -121,10 +124,6 @@ class User < ApplicationRecord
   def following?(user)
     followings.include?(user)
   end
-
-  def completed?(article)
-    learning_status.exists?(learned_article_id: article.id, completed: true)
-  end 
 
   def cancelled?
     cancelled_at.present?

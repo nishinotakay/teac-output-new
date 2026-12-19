@@ -19,12 +19,6 @@ class Admin < ApplicationRecord
   
   # 管理者の学習進捗を保持する関連付け
   has_many :learning_status, class_name: "Learning", foreign_key: "admin_id", dependent: :destroy
-  
-  enum gender: { male: 0, female: 1, other: 2 }
-
-  def completed?(article)
-    learning_status.exists?(learned_article_id: article.id, completed: true)
-  end
 
   def self.sort_filter(order, filter)
     artcl_min = filter[:articles_min].blank? ? 0 : filter[:articles_min]

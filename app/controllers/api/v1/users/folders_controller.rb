@@ -18,7 +18,7 @@ class Api::V1::Users::FoldersController < Api::V1::BaseController
     if folder.save
       render json: { folder: folder_json(folder) }, status: :created
     else
-      render json: { errors: folder.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: folder.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -27,7 +27,7 @@ class Api::V1::Users::FoldersController < Api::V1::BaseController
     if @folder.update(folder_params)
       render json: { folder: folder_json(@folder, articles_count: @folder.article_folders.count) }
     else
-      render json: { errors: @folder.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @folder.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -51,7 +51,7 @@ class Api::V1::Users::FoldersController < Api::V1::BaseController
   def reject_default_folder
     return unless @folder.default?
 
-    render json: { errors: [I18n.t('folders.errors.default_folder_locked')] }, status: :unprocessable_entity
+    render json: { errors: [I18n.t('folders.errors.default_folder_locked')] }, status: :unprocessable_content
   end
 
   def folder_params

@@ -1,4 +1,4 @@
-<%= javascript_pack_tag "users/index_articles_and_dashboards" %>
+<% append_javascript_pack_tag "users/index_articles_and_dashboards" %>
 <button type="button" class="btn btn-success sort-modal-btn ml-5" data-bs-toggle="modal" data-bs-target="#sortFilterModal" style="display: none;">
   並べ替え
 </button>
@@ -31,22 +31,22 @@
                     <div class="d-flex align-items-center">
                       <%= link_to article.title,users_article_path(article.id), class: 'text-decoration-none text-secondary', data: { turbolinks: false } %>
                         <% if article.likes.present? %>
-                          <% if current_user.article_already_liked?(article.id) %>
-                            <i class="fa-solid fa-heart ml-4 mr-2"></i><%= article.likes.count %>
+                          <% if article.likes.any? { |like| like.user_id == current_user.id } %>
+                            <i class="fa-solid fa-heart ml-4 mr-2"></i><%= article.likes.size %>
                           <% else %>
-                            <i class="fa-regular fa-heart ml-4 mr-2"></i><%= article.likes.count %>
+                            <i class="fa-regular fa-heart ml-4 mr-2"></i><%= article.likes.size %>
                           <% end %>
                         <% end %>
                       <%if article.article_comments.present? %>
-                        <i class="fa-regular fa-comment fa-sm ms-auto">&nbsp<%= article.article_comments.count %></i>
+                        <i class="fa-regular fa-comment fa-sm ms-auto">&nbsp<%= article.article_comments.size %></i>
                       <% end %>
                     </div>
                   </td>
                   <td class="link-td" id="article-subtitle"><%= link_to article.sub_title, users_article_path(article.id), class: 'text-decoration-none text-secondary', data: { turbolinks: false } %></td>
                   <% if article.admin.present? %>
-                    <td class="link-td" id="article-authur"><%= article.admin.name %></td>
+                    <td class="link-td article-author"><%= article.admin.name %></td>
                   <% else %>
-                    <td class="link-td" id="article-authur"><%= article.user.name %></td>
+                    <td class="link-td article-author"><%= article.user.name %></td>
                   <% end %>  
                   <td class="link-td" id="article-createdat"><%= l(article.created_at, format: :long) %></td>
                   <td></td>

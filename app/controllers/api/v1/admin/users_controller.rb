@@ -18,7 +18,7 @@ class Api::V1::Admin::UsersController < Api::V1::BaseController
     if @user.update(user_update_params)
       render json: { user: admin_user_json(@user) }
     else
-      render json: { errors: @user.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @user.errors.full_messages }, status: :unprocessable_content
     end
   end
 

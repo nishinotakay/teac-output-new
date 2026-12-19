@@ -6,7 +6,10 @@ module Users
       @tweet_comment = current_user.tweet_comments.new(tweet_comment_params)
       if @tweet_comment.save
         tweet = @tweet_comment.tweet
-        TweetMailer.comment_notification(tweet.user, current_user, @tweet_comment.content, users_tweet_url(tweet)).deliver_later
+        # 画面の通知と同じく、自分のつぶやきへの自分のコメントは知らせない。
+        unless tweet.user_id == current_user.id
+          TweetMailer.comment_notification(tweet.user, current_user, @tweet_comment.content, users_tweet_url(tweet)).deliver_later
+        end
         redirect_to users_tweet_path(@tweet_comment.tweet), notice: 'コメントを投稿しました。'
       else
         redirect_to users_tweet_path(@tweet_comment.tweet), alert: @tweet_comment.errors.full_messages.join("\n")
@@ -15,12 +18,13 @@ module Users
 
     def destroy
       @tweet = Tweet.find(params[:tweet_id])
-      @tweet_comment = current_user.tweet_comments.find_by(tweet_id: @tweet.id)
-      if @tweet_comment.destroy
-        redirect_to users_tweet_path(@tweet_comment), notice: 'コメントを削除しました。'
+      @tweet_comment = current_user.tweet_comments.find_by(id: params[:id], tweet_id: @tweet.id)
+      if @tweet_comment.nil?
+        redirect_to users_tweet_path(@tweet), alert: 'コメントが見つかりませんでした。'
+      elsif @tweet_comment.destroy
+        redirect_to users_tweet_path(@tweet), notice: 'コメントを削除しました。'
       else
-        flash.now[:alert] = 'コメント削除に失敗しました'
-        render users_tweet_path(@tweet_comment)
+        redirect_to users_tweet_path(@tweet), alert: 'コメント削除に失敗しました'
       end
     end
 
@@ -34,7 +38,7 @@ module Users
       else
         flash[:danger] = 'コメントの更新に失敗しました。'
       end
-      redirect_to users_tweet_path(@tweet_comment)
+      redirect_to users_tweet_path(@tweet)
     end
 
     # 未確認の通知を確認するアクション
@@ -48,7 +52,7 @@ module Users
     private
 
     def tweet_comment_params
-      params.require(:tweet_comment).permit(:content, :tweet_id, :recipient_id, :confirmed)  # formにてtweet_idパラメータを送信して、コメントへtweet_idを格納するようにする必要がある。
+      params.require(:tweet_comment).permit(:content, :tweet_id, :recipient_id, :confirmed) # formにてtweet_idパラメータを送信して、コメントへtweet_idを格納するようにする必要がある。
     end
   end
 end

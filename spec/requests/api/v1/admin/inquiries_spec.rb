@@ -137,14 +137,14 @@ RSpec.describe 'Api::V1::Admin::Inquiries' do
     it 'ステータスが 3 つの値以外なら 422 を返し、変えない' do
       patch "/api/v1/admin/inquiries/#{inquiry.id}", params: { status: 'done' }, headers: admin_auth_headers(teacher)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(inquiry.reload).to be_unanswered
     end
 
     it '非表示が true・false 以外なら 422 を返し、変えない' do
       patch "/api/v1/admin/inquiries/#{inquiry.id}", params: { hidden: 'abc' }, headers: admin_auth_headers(teacher)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(inquiry.reload.hidden).to be false
     end
 

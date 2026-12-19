@@ -1,8 +1,8 @@
 module Admins
   class UsersController < Admins::Base
     require 'date'
-    before_action :authenticate_admin!, only: %i[show edit update destroy admins_show]
-    before_action :set_user, only: %i[show edit update destroy]
+    before_action :authenticate_admin!, only: %i[show admins_show]
+    before_action :set_user, only: %i[show]
 
     def show
       @profile = @user.profile
@@ -36,6 +36,10 @@ module Admins
                else
                  User.all&.page(params[:page])&.per(30)
                end
+      user_ids = @users.map(&:id)
+      @article_counts = Article.where(user_id: user_ids).group(:user_id).count
+      @post_counts = Post.where(user_id: user_ids).group(:user_id).count
+      @tweet_counts = Tweet.where(user_id: user_ids).group(:user_id).count
     end
 
     def admins_show
@@ -45,10 +49,6 @@ module Admins
 
     def set_user
       @user = User.find(params[:id])
-    end
-
-    def users_params
-      params.require(:user).permit(:name, :email, :password)
     end
   end
 end

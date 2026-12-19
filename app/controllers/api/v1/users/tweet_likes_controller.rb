@@ -13,7 +13,7 @@ class Api::V1::Users::TweetLikesController < Api::V1::BaseController
       like.save
       render json: { liked: true, likesCount: @tweet.likes.count }, status: :created
     else
-      render json: { error: 'すでにいいね済みです' }, status: :unprocessable_entity
+      render json: { error: 'すでにいいね済みです' }, status: :unprocessable_content
     end
   end
 
