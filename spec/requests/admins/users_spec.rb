@@ -37,9 +37,14 @@ RSpec.describe 'Admins::Users' do
   end
 
   describe '受講生の編集' do
-    it '編集画面のルートが無いこと' do
+    it '編集画面の URL は受講生の詳細に戻ること' do
+      get "/admins/users/#{many_posts_user.id}/edit"
+      expect(response).to redirect_to("/admins/users/#{many_posts_user.id}")
+    end
+
+    it '更新のルートは無いこと' do
       expect {
-        get "/admins/users/#{many_posts_user.id}/edit"
+        patch "/admins/users/#{many_posts_user.id}"
       }.to raise_error(ActionController::RoutingError)
     end
   end

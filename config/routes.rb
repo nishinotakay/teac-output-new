@@ -126,6 +126,8 @@ Rails.application.routes.draw do
   namespace :admins do
     resources :posts
     resources :dash_boards, only: [:index]
+    get 'charge_plans', to: redirect('/admins/charge_plans/new', status: 302)
+    get 'users/:id/edit', to: redirect('/admins/users/%{id}', status: 302)
     resources :charge_plans do
       collection do
         post 'confirm'
@@ -160,6 +162,9 @@ Rails.application.routes.draw do
     root 'users/sessions#new'
   end
 
+  get 'users/edit', to: redirect('/users/dash_boards', status: 302)
+  get 'users/auth/:provider', to: redirect('/users/sign_in', status: 302)
+
   devise_for :users, skip: :registrations, controllers: {
     sessions:      'users/sessions',
     passwords:     'users/passwords',
@@ -192,6 +197,7 @@ Rails.application.routes.draw do
       end
       post 'assign_folder/:folder_id', to: 'article_folders#assign_folder', as: 'assign_folder'
     end
+    get 'users', to: redirect('/users/dash_boards', status: 302)
     resources :users do
       resource :posts, only: [] do
         get 'index_user', on: :member
@@ -241,6 +247,7 @@ Rails.application.routes.draw do
 
   namespace :managers do
     resources :tenants, only: [:index, :show, :new, :create, :destroy]
+    get 'profiles', to: redirect('/managers/profiles/managers_show', status: 302)
     resources :profiles do
       collection do
         get 'managers_show'

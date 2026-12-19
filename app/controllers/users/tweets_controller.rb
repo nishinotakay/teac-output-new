@@ -26,6 +26,10 @@ module Users
 
     def new
       @tweet = current_user.tweets.new
+      respond_to do |format|
+        format.js
+        format.html { redirect_to users_tweets_path }
+      end
     end
 
     def create
@@ -39,6 +43,10 @@ module Users
     end
 
     def edit
+      respond_to do |format|
+        format.js
+        format.html { redirect_to users_tweets_path }
+      end
     end
 
     def update
