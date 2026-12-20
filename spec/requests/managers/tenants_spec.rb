@@ -39,5 +39,17 @@ RSpec.describe 'Managers::Tenants' do
         expect(flash[:error]).to eq ['管理者が存在しているので削除できません']
       end
     end
+
+    context 'コースが残っているテナントのとき' do
+      let!(:tenant) { create(:tenant, name: 'コースの残るテナント') }
+
+      before(:each) { create(:course, tenant: tenant) }
+
+      it 'テナントを削除せず、一覧に戻って削除できない理由を伝える' do
+        expect { delete managers_tenant_path(tenant) }.not_to change(Tenant, :count)
+        expect(response).to redirect_to(managers_tenants_url)
+        expect(flash[:error]).to eq ['コースが存在しているので削除できません']
+      end
+    end
   end
 end
