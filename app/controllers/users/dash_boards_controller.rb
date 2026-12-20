@@ -14,7 +14,9 @@ module Users
       }
       
       if current_admin.present? && current_user.nil?
-        user = User.find(params[:user_id])
+        user = current_admin.tenant.users.find_by(id: params[:user_id])
+        return redirect_to(admins_users_path, alert: 'アクセスできません') if user.nil?
+
         @articles = user.articles.paginated_and_sort_filter(filter).page(params[:page]).per(30)
       else
         @articles = current_user.articles.paginated_and_sort_filter(filter).page(params[:page]).per(30)
@@ -36,4 +38,3 @@ module Users
     end
   end
 end
-

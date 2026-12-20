@@ -2,8 +2,8 @@ require 'rails_helper'
 
 RSpec.describe 'Admins::Users' do
   let(:admin) { create(:admin) }
-  let(:many_posts_user) { create(:user, name: '動画の多い受講生') }
-  let(:one_post_user) { create(:user, name: '動画の少ない受講生') }
+  let(:many_posts_user) { create(:user, name: '動画の多い受講生', tenant: admin.tenant) }
+  let(:one_post_user) { create(:user, name: '動画の少ない受講生', tenant: admin.tenant) }
 
   before(:each) do
     admin.confirm
@@ -55,6 +55,21 @@ RSpec.describe 'Admins::Users' do
       get users_dash_boards_path(user_id: many_posts_user.id)
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('受講生の記事')
+    end
+
+    it '一覧から受講生の記事の詳細も開くこと' do
+      article = create(:article, user: many_posts_user, title: '受講生の記事')
+      get users_article_path(article)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('受講生の記事')
+    end
+
+    it '他テナントの受講生の記事一覧は開かず、登録ユーザー一覧に戻ること' do
+      other_tenant_user = create(:user, name: '他テナントの受講生')
+      create(:article, user: other_tenant_user, title: '他テナントの記事')
+      get users_dash_boards_path(user_id: other_tenant_user.id)
+      expect(response).to redirect_to(admins_users_path)
+      expect(flash[:alert]).to eq 'アクセスできません'
     end
   end
 end

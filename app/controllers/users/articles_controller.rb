@@ -37,7 +37,7 @@ module Users
         format.json { render json: @article }
       end
 
-      @stock = Stock.find_by(user_id: current_user.id, article_id: @article)
+      @stock = Stock.find_by(user_id: current_user.id, article_id: @article) if current_user
       @user = @article.user
     end
 
