@@ -11,7 +11,7 @@
           <div class="d-flex justify-content-between">
             <h4 class="ml-0"><%= @article.sub_title %></h4>
             <div class="d-flex align-items-start flex-column">
-              <% if @article.user == current_user %>
+              <% if current_user && @article.user == current_user %>
                 <div>
                   <%= link_to "編集", edit_users_article_path(@article, dashboard: @dashboard, page: params[:page], show: true), class: "btn btn-success" %>
                 </div>

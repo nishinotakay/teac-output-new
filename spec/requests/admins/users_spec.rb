@@ -64,6 +64,13 @@ RSpec.describe 'Admins::Users' do
       expect(response.body).to include('受講生の記事')
     end
 
+    it '管理者の記事を開いても編集・削除のボタンは出ないこと' do
+      article = create(:article, admin: admin, user: nil, title: '管理者の記事', article_type: 'normal')
+      get users_article_path(article)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include('表示中の記事を削除します。')
+    end
+
     it '他テナントの受講生の記事一覧は開かず、登録ユーザー一覧に戻ること' do
       other_tenant_user = create(:user, name: '他テナントの受講生')
       create(:article, user: other_tenant_user, title: '他テナントの記事')
