@@ -51,5 +51,17 @@ RSpec.describe 'Managers::Tenants' do
         expect(flash[:error]).to eq ['コースが存在しているので削除できません']
       end
     end
+
+    context 'カテゴリーが残っているテナントのとき' do
+      let!(:tenant) { create(:tenant, name: 'カテゴリーの残るテナント') }
+
+      before(:each) { create(:category, tenant: tenant, course: create(:course, tenant: tenant)) }
+
+      it 'テナントを削除せず、一覧に戻ってカテゴリーが残っていることを伝える' do
+        expect { delete managers_tenant_path(tenant) }.not_to change(Tenant, :count)
+        expect(response).to redirect_to(managers_tenants_url)
+        expect(flash[:error]).to eq ['カテゴリーが存在しているので削除できません']
+      end
+    end
   end
 end
