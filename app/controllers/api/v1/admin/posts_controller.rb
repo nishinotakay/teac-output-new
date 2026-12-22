@@ -20,7 +20,7 @@ class Api::V1::Admin::PostsController < Api::V1::BaseController
     if post.save
       render json: { post: post_json(post) }, status: :created
     else
-      render json: { errors: post.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: post.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -29,7 +29,7 @@ class Api::V1::Admin::PostsController < Api::V1::BaseController
     if @post.update(post_params)
       render json: { post: post_json(@post) }
     else
-      render json: { errors: @post.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @post.errors.full_messages }, status: :unprocessable_content
     end
   end
 

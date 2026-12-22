@@ -14,7 +14,7 @@ class ChargePlan < ApplicationRecord
   private
 
   def not_free_plan
-    charge_type == "定額決済" || charge_type == "一括決済"
+    charge_type == "定額決済" || charge_type == "一括払い"
   end
 
   def check_double_charge 

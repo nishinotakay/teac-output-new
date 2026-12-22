@@ -37,7 +37,7 @@ module Users
         format.json { render json: @article }
       end
 
-      @stock = Stock.find_by(user_id: current_user.id, article_id: @article)
+      @stock = Stock.find_by(user_id: current_user.id, article_id: @article) if current_user
       @user = @article.user
     end
 
@@ -60,7 +60,7 @@ module Users
             flash.now[:error] = '記事の作成に失敗しました。'
             render :new
           end
-          format.json { render json: @article.errors, status: :unprocessable_entity }
+          format.json { render json: @article.errors, status: :unprocessable_content }
         end
       end
     end    
@@ -87,7 +87,7 @@ module Users
             flash.now[:alert] = '記事の編集に失敗しました。'
             render :edit
           end
-          format.json { render json: @article.errors, status: :unprocessable_entity }
+          format.json { render json: @article.errors, status: :unprocessable_content }
         end
       end
     end

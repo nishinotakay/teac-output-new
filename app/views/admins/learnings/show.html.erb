@@ -1,5 +1,5 @@
 <script src='https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML'></script>
-<%= javascript_pack_tag "admins/articles_show" %>
+<% append_javascript_pack_tag "admins/articles_show" %>
 
 <div class="container">
   <div class="row">
@@ -15,7 +15,7 @@
       <hr>
       <div class="m-4 article-content" data-article="<%= @learning_article.content %>"></div>
       <div class="text-center mt-3">
-        <%= form_with(model: @learning, url: admins_learnings_path, local: true) do |f| %>
+        <%= form_with(url: admins_learnings_path, local: true) do |f| %>
           <%= f.hidden_field :admin_id, value: current_admin.id %>
           <%= f.hidden_field :article_id, value: @learning_article.id %>
           <%= f.submit "読了したら次へ", class: 'btn btn-block nextButton' %>

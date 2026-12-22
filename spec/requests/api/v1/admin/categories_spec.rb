@@ -72,7 +72,7 @@ RSpec.describe 'カテゴリー管理API', type: :request do
         post collection_path, params: { name: '  基本文法  ' }, headers: headers, as: :json
       }.not_to change(Category.unscoped, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response_json['errors']).to be_an(Array)
       expect(response_json['errors']).not_to be_empty
       expect(category.reload.name).to eq('基本文法')
@@ -85,7 +85,7 @@ RSpec.describe 'カテゴリー管理API', type: :request do
         post collection_path, params: { name: '応用文法' }, headers: headers, as: :json
       }.not_to change(Category.unscoped, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response_json).to eq(
         'errors' => ['このコースには同じ名前のカテゴリーがすでに存在します']
       )
@@ -121,7 +121,7 @@ RSpec.describe 'カテゴリー管理API', type: :request do
           post collection_path, params: { name: invalid_name }, headers: headers, as: :json
         }.not_to change(Category.unscoped, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response_json['errors']).to be_an(Array)
         expect(response_json['errors']).not_to be_empty
       end
@@ -151,7 +151,7 @@ RSpec.describe 'カテゴリー管理API', type: :request do
       it "名前が#{invalid_name&.length == 256 ? '256文字' : invalid_name.inspect}なら422で元の名前を保持する" do
         patch member_path, params: { name: invalid_name }, headers: headers, as: :json
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response_json['errors']).to be_an(Array)
         expect(response_json['errors']).not_to be_empty
         expect(category.reload.name).to eq('基本文法')
@@ -163,7 +163,7 @@ RSpec.describe 'カテゴリー管理API', type: :request do
 
       patch member_path, params: { name: '  応用文法  ' }, headers: headers, as: :json
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response_json['errors']).to be_an(Array)
       expect(response_json['errors']).not_to be_empty
       expect(category.reload.name).to eq('基本文法')
@@ -179,7 +179,7 @@ RSpec.describe 'カテゴリー管理API', type: :request do
         patch member_path, params: { name: '応用文法' }, headers: headers, as: :json
       }.not_to change(Category.unscoped, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response_json).to eq(
         'errors' => ['このコースには同じ名前のカテゴリーがすでに存在します']
       )

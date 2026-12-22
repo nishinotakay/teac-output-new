@@ -3,16 +3,18 @@
   <head>
     <title>App</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="turbolinks-visit-control" content="reload">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
-    <%= stylesheet_pack_tag 'users', media: 'all', 'data-turbolinks-track': 'reload' %>
-    <%= javascript_pack_tag 'users', 'data-turbolinks-track': 'reload' %>
+    <%= stylesheet_pack_tag 'users', 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
+    <% prepend_javascript_pack_tag 'users', 'application' %>
+    <%= javascript_pack_tag 'data-turbolinks-track': 'reload' %>
   </head>
 
-  <body class="register-page" id="<%= page_body_id(params) %>">
+  <body class="register-page" id="<%= page_body_id(params) %>" data-turbolinks="false">
     <%= render "layouts/flash" %>
     <%= render "devise/shared/error_messages", resource: resource %>
-    <%= render template: "layouts/application" %>
+    <%= yield %>
   </body>
 </html>

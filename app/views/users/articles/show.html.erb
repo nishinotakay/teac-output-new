@@ -1,5 +1,5 @@
 <script src='https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML'></script>
-<%= javascript_pack_tag "users/articles_show" %>
+<% append_javascript_pack_tag "users/articles_show" %>
 <div class="container">
   <div class="row">
     <div class="offset-1 col-10">
@@ -11,7 +11,7 @@
           <div class="d-flex justify-content-between">
             <h4 class="ml-0"><%= @article.sub_title %></h4>
             <div class="d-flex align-items-start flex-column">
-              <% if @article.user == current_user %>
+              <% if current_user && @article.user == current_user %>
                 <div>
                   <%= link_to "編集", edit_users_article_path(@article, dashboard: @dashboard, page: params[:page], show: true), class: "btn btn-success" %>
                 </div>
@@ -35,18 +35,22 @@
             <%= render 'users/likes/article_likes', locals: { article: @article } %>
           </div>
         <!-- ストック機能のボタン -->
+        <% if current_user %>
           <div id="article_stock_<%= @article.id %>" class="d-inline ml-3">
             <%= render 'users/stocks/stock', locals: { article: @article, stock: @stock } %>
           </div>
+        <% end %>
         <!-- フォロー機能のボタン（管理者の記事は投稿者が受講生ではないので出さない） -->
         <% if @user.present? %>
         <div class="user-follow mt-2 ml-4 d-inline">
           <% if current_user != @user%>
             <%= @user.profile.present? ? link_to(@user.name, users_profile_path(id: @user.profile), data: { turbolinks: false }, class: "text-decoration-none") : @user.name %>
           <% end %>
-          <div id="user_follow_<%= @user.id %>" class="ml-1 d-inline">
-            <%= render partial: 'users/relationships/follow', locals: { user: @user } %>
-          </div>
+          <% if current_user %>
+            <div id="user_follow_<%= @user.id %>" class="ml-1 d-inline">
+              <%= render partial: 'users/relationships/follow', locals: { user: @user } %>
+            </div>
+          <% end %>
         </div>
         <% end %>
       </div>  
@@ -112,7 +116,9 @@
             <p class="has_no_comments">コメントがありません</p>
           <% end %>
         </div>
-        <%= render "users/articles/shared/comment_form_and_preview", dashboard: false %>
+        <% if current_user %>
+          <%= render "users/articles/shared/comment_form_and_preview", dashboard: false %>
+        <% end %>
       </div>
     </div>
   </div>

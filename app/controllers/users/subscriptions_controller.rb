@@ -2,6 +2,10 @@ class Users::SubscriptionsController < Users::Base
 
   def new
     @charge_plan = ChargePlan.find_by(charge_type: "定額決済")
+    return if @charge_plan
+
+    flash[:alert] = '料金プランがまだ設定されていません'
+    redirect_to users_dash_boards_path
   end
 
   def create

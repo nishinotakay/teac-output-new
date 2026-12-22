@@ -12,10 +12,10 @@ class Api::V1::Users::RelationshipsController < Api::V1::BaseController
     if relationship.save
       render json: { user: user_profile_json(@user) }, status: :created
     else
-      render json: { errors: relationship.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: relationship.errors.full_messages }, status: :unprocessable_content
     end
   rescue ActiveRecord::RecordNotUnique
-    render json: { errors: [I18n.t('activerecord.errors.models.relationship.already_following')] }, status: :unprocessable_entity
+    render json: { errors: [I18n.t('activerecord.errors.models.relationship.already_following')] }, status: :unprocessable_content
   end
 
   # DELETE /api/v1/users/:user_id/follow

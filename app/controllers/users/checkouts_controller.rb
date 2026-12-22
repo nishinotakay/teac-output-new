@@ -3,6 +3,10 @@ class Users::CheckoutsController < Users::Base
 
   def new
     @charge_plan = ChargePlan.find_by(charge_type: "一括払い")
+    return if @charge_plan
+
+    flash[:alert] = '料金プランがまだ設定されていません'
+    redirect_to users_dash_boards_path
   end
 
   def create

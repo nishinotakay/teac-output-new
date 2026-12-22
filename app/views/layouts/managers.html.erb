@@ -3,11 +3,13 @@
   <head>
     <title>App</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="turbolinks-visit-control" content="reload">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
-    <%= stylesheet_pack_tag 'managers', media: 'all', 'data-turbolinks-track': 'reload' %>
-    <%= javascript_pack_tag 'managers', 'data-turbolinks-track': 'reload' %>
+    <%= stylesheet_pack_tag 'managers', 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
+    <% prepend_javascript_pack_tag 'managers', 'application' %>
+    <%= javascript_pack_tag 'data-turbolinks-track': 'reload' %>
     <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
     <script type="text/x-mathjax-config">
       MathJax.Hub.Config({
@@ -19,7 +21,7 @@
     </script>
   </head>
 
-  <body class="hold-transition sidebar-mini" id="<%= page_body_id(params) %>">
+  <body class="hold-transition sidebar-mini" id="<%= page_body_id(params) %>" data-turbolinks="false">
     <% if params[:controller] != "managers/sessions" %>
       <div class="wrapper">
           <%= render "layouts/managers/header" %>
@@ -36,7 +38,7 @@
               </div><!-- /.row -->
             </div><!-- /.container-fluid -->
           </div>
-          <%= render template: "layouts/application" %>
+          <%= yield %>
           <%= debug(params) if Rails.env.development? %>
         </div>
         <%= render "layouts/managers/control_side" %>
@@ -55,7 +57,7 @@
             </div><!-- /.row -->
           </div><!-- /.container-fluid -->
         </div>
-        <%= render template: "layouts/application" %>
+        <%= yield %>
       </div>
     <% end %>
   </body>

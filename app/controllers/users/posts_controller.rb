@@ -83,10 +83,10 @@ module Users
       end
 
       def prevent_url
-        @post = current_user.posts.find(params[:id])
-        if @post.user_id != current_user.id
-          redirect_to root_path
-        end
+        return if @post.user_id == current_user.id
+
+        flash[:alert] = 'アクセスできません'
+        redirect_to users_posts_path
       end
   end
 end

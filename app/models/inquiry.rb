@@ -3,7 +3,7 @@ class Inquiry < ApplicationRecord
   belongs_to :tenant
   has_many :inquiry_messages, dependent: :destroy
 
-  enum status: { unanswered: 0, in_progress: 1, closed: 2 }
+  enum :status, { unanswered: 0, in_progress: 1, closed: 2 }
 
   scope :in_current_tenant, -> { Current.tenant ? where(tenant: Current.tenant) : all }
   default_scope { in_current_tenant }
@@ -57,7 +57,7 @@ class Inquiry < ApplicationRecord
     if sort_and_filter[:filter][:start].present? || sort_and_filter [:filter][:finish].present?
       start = Time.zone.parse(sort_and_filter[:filter][:start].presence || '2022-01-01').beginning_of_day
       finish = Time.zone.parse(sort_and_filter[:filter][:finish].presence || Date.current.to_s).end_of_day
-      inquiry_filter = inquiry_filter.where('created_at BETWEEN ? AND ?', start, finish)
+      inquiry_filter = inquiry_filter.where('inquiries.created_at BETWEEN ? AND ?', start, finish)
     end  
     return inquiry_filter
   end

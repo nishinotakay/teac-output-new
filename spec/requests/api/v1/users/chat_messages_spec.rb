@@ -82,7 +82,7 @@ RSpec.describe 'Api::V1::Users::ChatMessages' do
 
     it '本文が空なら 422 を返し、保存しない' do
       expect { post "/api/v1/chat_rooms/#{chat_room.id}/messages", params: { content: '' }, headers: user_auth_headers(current_user) }.not_to change(ChatMessage, :count)
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it '本文が 1000 文字なら保存し、1001 文字なら 422 を返す' do
@@ -90,7 +90,7 @@ RSpec.describe 'Api::V1::Users::ChatMessages' do
       expect(response).to have_http_status(:created)
 
       expect { post "/api/v1/chat_rooms/#{chat_room.id}/messages", params: { content: 'あ' * 1001 }, headers: user_auth_headers(current_user) }.not_to change(ChatMessage, :count)
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it '参加していない部屋なら 404 を返し、保存しない' do

@@ -8,7 +8,6 @@ threads min_threads_count, max_threads_count
 
 preload_app!
 
-rackup      DefaultRackup
 port        ENV.fetch('PORT', 3000)
 environment ENV.fetch('RAILS_ENV', 'development')
 

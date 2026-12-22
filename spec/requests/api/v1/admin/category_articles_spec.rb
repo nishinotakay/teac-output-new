@@ -49,7 +49,7 @@ RSpec.describe 'カテゴリーへの記事紐付けAPI', type: :request do
         post collection_path, params: { articleIds: [article.id.to_s] }, headers: headers, as: :json
       }.not_to change(ArticleCategory, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response_json['errors']).to be_an(Array)
       expect(response_json['errors']).not_to be_empty
       expect(existing_link.reload).to have_attributes(category_id: category.id, article_id: article.id)
@@ -63,7 +63,7 @@ RSpec.describe 'カテゴリーへの記事紐付けAPI', type: :request do
           headers: headers, as: :json
       }.not_to change(ArticleCategory, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(ArticleCategory.exists?(category_id: category.id, article_id: second_article.id)).to eq(false)
       expect(existing_link.reload.article_id).to eq(article.id)
     end
@@ -73,7 +73,7 @@ RSpec.describe 'カテゴリーへの記事紐付けAPI', type: :request do
         post collection_path, params: { articleIds: [article.id.to_s, article.id.to_s] }, headers: headers, as: :json
       }.not_to change(ArticleCategory, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response_json['errors']).not_to be_empty
     end
 

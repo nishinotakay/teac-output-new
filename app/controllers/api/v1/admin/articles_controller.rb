@@ -43,7 +43,7 @@ class Api::V1::Admin::ArticlesController < Api::V1::BaseController
     if article.save
       render json: { article: article_json(article) }, status: :created
     else
-      render json: { errors: article.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: article.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -52,7 +52,7 @@ class Api::V1::Admin::ArticlesController < Api::V1::BaseController
     if @article.update(article_params)
       render json: { article: article_json(@article) }
     else
-      render json: { errors: @article.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @article.errors.full_messages }, status: :unprocessable_content
     end
   end
 

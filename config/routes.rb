@@ -126,6 +126,8 @@ Rails.application.routes.draw do
   namespace :admins do
     resources :posts
     resources :dash_boards, only: [:index]
+    get 'charge_plans', to: redirect('/admins/charge_plans/new', status: 302)
+    get 'users/:id/edit', to: redirect('/admins/users/%{id}', status: 302)
     resources :charge_plans do
       collection do
         post 'confirm'
@@ -144,7 +146,7 @@ Rails.application.routes.draw do
     namespace :articles do
       post 'image'
     end
-    resources :users do
+    resources :users, only: %i[index show] do
       collection do
         get 'admins_show'
       end
@@ -160,13 +162,20 @@ Rails.application.routes.draw do
     root 'users/sessions#new'
   end
 
-  devise_for :users, controllers: {
+  get 'users/edit', to: redirect('/users/dash_boards', status: 302)
+  get 'users/auth/:provider', to: redirect('/users/sign_in', status: 302)
+
+  devise_for :users, skip: :registrations, controllers: {
     sessions:      'users/sessions',
     passwords:     'users/passwords',
     confirmations: 'users/confirmations',
-    registrations: 'users/registrations',
     omniauth_callbacks: 'users/omniauth_callbacks'
   }
+  # アカウント編集ページは使わないため、新規登録の 2 本だけにする
+  devise_scope :user do
+    get 'users/sign_up', to: 'users/registrations#new', as: :new_user_registration
+    post 'users', to: 'users/registrations#create', as: :user_registration
+  end
 
   namespace :users do
     resources :dash_boards, only: [:index]
@@ -188,13 +197,15 @@ Rails.application.routes.draw do
       end
       post 'assign_folder/:folder_id', to: 'article_folders#assign_folder', as: 'assign_folder'
     end
+    get 'users', to: redirect('/users/dash_boards', status: 302)
     resources :users do
       resource :posts, only: [] do
         get 'index_user', on: :member
       end
       resources :payments, only: [:index]
-      resource :relationships, only: [:index, :create, :destroy]
-        get :followings, :followers, on: :member
+      resource :relationships, only: [:create, :destroy]
+      get :followings, on: :member
+      get :followers,  on: :member
     end
     resources :users, only: [:show]
     resources :posts do
@@ -236,6 +247,7 @@ Rails.application.routes.draw do
 
   namespace :managers do
     resources :tenants, only: [:index, :show, :new, :create, :destroy]
+    get 'profiles', to: redirect('/managers/profiles/managers_show', status: 302)
     resources :profiles do
       collection do
         get 'managers_show'

@@ -11,7 +11,7 @@ class Api::V1::Users::LikesController < Api::V1::BaseController
       like.save
       render json: { liked: true }, status: :created
     else
-      render json: { error: 'すでにいいね済みです' }, status: :unprocessable_entity
+      render json: { error: 'すでにいいね済みです' }, status: :unprocessable_content
     end
   end
 
@@ -34,7 +34,7 @@ class Api::V1::Users::LikesController < Api::V1::BaseController
       like.save
       render json: { liked: true }, status: :created
     else
-      render json: { error: 'すでにいいね済みです' }, status: :unprocessable_entity
+      render json: { error: 'すでにいいね済みです' }, status: :unprocessable_content
     end
   end
 

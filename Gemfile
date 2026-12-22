@@ -12,18 +12,18 @@ gem 'enum_help'
 # 画像保存に必要
 gem 'carrierwave'
 
-ruby '3.0.3'
+ruby '4.0.10'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails', branch: 'main'
-gem 'rails', '~> 6.1.3', '>= 6.1.3.1'
+gem 'rails', '~> 8.1.4'
 # Use mysql as the database for Active Record
 gem 'mysql2', '~> 0.5'
 # Use Puma as the app server
-gem 'puma', '~> 5.0'
+gem 'puma', '~> 6.6'
 # Use SCSS for stylesheets
 gem 'sass-rails', '>= 6'
-# Transpile app-like JavaScript. Read more: https://github.com/rails/webpacker
-gem 'webpacker', '~> 5.0'
+# Transpile app-like JavaScript. Read more: https://github.com/shakacode/shakapacker
+gem 'shakapacker', '~> 10.3'
 # Turbolinks makes navigating your web application faster. Read more: https://github.com/turbolinks/turbolinks
 gem 'turbolinks', '~> 5'
 # Build JSON APIs with ease. Read more: https://github.com/rails/jbuilder
@@ -44,7 +44,7 @@ gem 'bootsnap', '>= 1.9.3', require: false
 gem 'devise'
 gem 'devise-bootstrap-views', '~> 1.0'
 gem 'devise-i18n'
-gem 'rails-i18n', '~> 6.0'
+gem 'rails-i18n', '~> 8.0'
 
 gem 'rack-cors'          # CORS 制御
 gem 'jwt'                # JWT 認証
@@ -65,7 +65,10 @@ group :development, :test do
   gem 'rails-erd'
   # コードフォーマッター
   gem 'rubocop'
+  gem 'rubocop-capybara'
+  gem 'rubocop-factory_bot'
   gem 'rubocop-rspec'
+  gem 'rubocop-rspec_rails'
   # コンソールツール
   gem 'database_cleaner'
   gem 'factory_bot_rails'
@@ -82,7 +85,7 @@ group :development do
   # Display performance information such as SQL time and flame graphs for each request in your browser.
   # Can be configured to work on production as well see: https://github.com/MiniProfiler/rack-mini-profiler/blob/master/README.md
   gem 'listen', '~> 3.3'
-  gem 'rack-mini-profiler', '~> 2.0'
+  gem 'rack-mini-profiler', '~> 4.0'
   # Spring speeds up development by keeping your application running in the background. Read more: https://github.com/rails/spring
   gem 'spring'
 end
@@ -91,7 +94,7 @@ group :test do
   # Adds support for Capybara system testing and selenium driver
   # 結合テスト用ツール
   gem 'capybara'
-  gem 'launchy', '~> 2.4.3' # 追記
+  gem 'launchy', '~> 3.1'
   gem 'selenium-webdriver'
   gem 'turnip'
   gem 'webdrivers' # 追記

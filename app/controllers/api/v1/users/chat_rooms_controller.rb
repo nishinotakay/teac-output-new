@@ -21,7 +21,7 @@ class Api::V1::Users::ChatRoomsController < Api::V1::BaseController
   def create
     partner = User.not_cancelled.find_by(id: params[:user_id])
     return render_not_found('受講生') unless partner
-    return render json: { errors: ['自分自身とはチャットできません'] }, status: :unprocessable_entity if partner.id == @current_user.id
+    return render json: { errors: ['自分自身とはチャットできません'] }, status: :unprocessable_content if partner.id == @current_user.id
     # フォローしていない相手にも 404 を返し、相手の存在を区別させない
     return render_not_found('受講生') unless @current_user.followings.not_cancelled.exists?(partner.id)
 
@@ -29,7 +29,7 @@ class Api::V1::Users::ChatRoomsController < Api::V1::BaseController
     status = chat_room.previously_new_record? ? :created : :ok
     render json: { chatRoom: chat_room_json(chat_room, chat_room.chat_messages.order(:created_at, :id).last) }, status: status
   rescue ActiveRecord::RecordInvalid => e
-    render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
+    render json: { errors: e.record.errors.full_messages }, status: :unprocessable_content
   end
 
   private

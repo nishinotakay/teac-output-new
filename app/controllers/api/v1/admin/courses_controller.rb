@@ -18,7 +18,7 @@ class Api::V1::Admin::CoursesController < Api::V1::BaseController
     if course.update(course_params)
       render json: { course: course_json(course) }
     else
-      render json: { errors: course.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: course.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -29,7 +29,7 @@ class Api::V1::Admin::CoursesController < Api::V1::BaseController
     if course.save
       render json: { course: course_json(course) }, status: :created
     else
-      render json: { errors: course.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: course.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -39,7 +39,7 @@ class Api::V1::Admin::CoursesController < Api::V1::BaseController
     if course.destroy
       head :no_content
     else
-      render json: { errors: course.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: course.errors.full_messages }, status: :unprocessable_content
     end
   end
 

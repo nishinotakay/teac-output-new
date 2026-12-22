@@ -27,13 +27,13 @@ class Api::V1::Admin::InquiriesController < Api::V1::BaseController
 
   # PATCH /api/v1/admin/inquiries/:id
   def update
-    return render json: { errors: [INVALID_STATUS_MESSAGE] }, status: :unprocessable_entity unless status_param_valid?
-    return render json: { errors: [INVALID_HIDDEN_MESSAGE] }, status: :unprocessable_entity unless hidden_param_valid?
+    return render json: { errors: [INVALID_STATUS_MESSAGE] }, status: :unprocessable_content unless status_param_valid?
+    return render json: { errors: [INVALID_HIDDEN_MESSAGE] }, status: :unprocessable_content unless hidden_param_valid?
 
     if @inquiry.update(params.permit(:status, :hidden))
       render_inquiry
     else
-      render json: { errors: @inquiry.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @inquiry.errors.full_messages }, status: :unprocessable_content
     end
   end
 
