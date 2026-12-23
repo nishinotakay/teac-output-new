@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_071826) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_000647) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -235,6 +235,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_071826) do
     t.bigint "post_id"
     t.bigint "tweet_id"
     t.index ["tweet_id"], name: "index_likes_on_tweet_id"
+  end
+
+  create_table "login_passcodes", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "authenticatable_type", null: false
+    t.bigint "authenticatable_id", null: false
+    t.string "challenge_token_digest", null: false
+    t.string "passcode_digest", null: false
+    t.datetime "expires_at", null: false
+    t.integer "failed_attempts", default: 0, null: false
+    t.datetime "last_sent_at", null: false
+    t.integer "sent_count", default: 0, null: false
+    t.datetime "used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["authenticatable_type", "authenticatable_id"], name: "index_login_passcodes_on_authenticatable"
+    t.index ["challenge_token_digest"], name: "index_login_passcodes_on_challenge_token_digest", unique: true
   end
 
   create_table "managers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
