@@ -1,15 +1,24 @@
 class Api::V1::Auth::AdminsController < Api::V1::BaseController
-  skip_before_action :authenticate!, only: %i[login google_login]
+  include TwoFactorLogin
+
+  skip_before_action :authenticate!, only: %i[login google_login verify_two_factor resend_two_factor]
 
   # POST /api/v1/admin/auth/login
   def login
     admin = Admin.find_by(email: params[:email]&.downcase)
-    if admin&.valid_password?(params[:password])
-      token = JwtHelper.encode(id: admin.id, role: 'admin')
-      render json: { token: token, admin: admin_json(admin) }
-    else
-      render json: { error: 'メールアドレスまたはパスワードが違います' }, status: :unauthorized
-    end
+    return render json: { error: 'メールアドレスまたはパスワードが違います' }, status: :unauthorized unless admin&.valid_password?(params[:password])
+
+    two_factor_enabled? ? start_two_factor(admin) : render_login_success(admin)
+  end
+
+  # POST /api/v1/admin/auth/two_factor/verify
+  def verify_two_factor
+    verify_two_factor_for('Admin')
+  end
+
+  # POST /api/v1/admin/auth/two_factor/resend
+  def resend_two_factor
+    resend_two_factor_for('Admin')
   end
 
   # POST /api/v1/admin/auth/google/login
@@ -36,5 +45,11 @@ class Api::V1::Auth::AdminsController < Api::V1::BaseController
   # GET /api/v1/admin/auth/me
   def me
     render json: { admin: admin_json(@current_admin) }
+  end
+
+  private
+
+  def render_login_success(admin)
+    render json: { token: JwtHelper.encode(id: admin.id, role: 'admin'), admin: admin_json(admin) }
   end
 end

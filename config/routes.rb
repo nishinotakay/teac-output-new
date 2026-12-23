@@ -10,26 +10,32 @@ Rails.application.routes.draw do
     namespace :v1 do
       # --- ユーザー認証 ---
       scope :auth do
-        post   'signup',       to: 'auth/users#signup'
-        post   'login',        to: 'auth/users#login'
-        post   'google/login', to: 'auth/users#google_login'
-        delete 'logout',       to: 'auth/users#logout'
-        get    'me',           to: 'auth/users#me'
+        post   'signup',            to: 'auth/users#signup'
+        post   'login',             to: 'auth/users#login'
+        post   'two_factor/verify', to: 'auth/users#verify_two_factor'
+        post   'two_factor/resend', to: 'auth/users#resend_two_factor'
+        post   'google/login',      to: 'auth/users#google_login'
+        delete 'logout',            to: 'auth/users#logout'
+        get    'me',                to: 'auth/users#me'
       end
 
       # --- 管理者認証 ---
       scope 'admin/auth' do
-        post   'login',        to: 'auth/admins#login'
-        post   'google/login', to: 'auth/admins#google_login'
-        delete 'logout',       to: 'auth/admins#logout'
-        get    'me',           to: 'auth/admins#me'
+        post   'login',             to: 'auth/admins#login'
+        post   'two_factor/verify', to: 'auth/admins#verify_two_factor'
+        post   'two_factor/resend', to: 'auth/admins#resend_two_factor'
+        post   'google/login',      to: 'auth/admins#google_login'
+        delete 'logout',            to: 'auth/admins#logout'
+        get    'me',                to: 'auth/admins#me'
       end
 
       # --- マネージャー認証 ---
       scope 'manager/auth' do
-        post   'login',  to: 'auth/managers#login'
-        delete 'logout', to: 'auth/managers#logout'
-        get    'me',     to: 'auth/managers#me'
+        post   'login',             to: 'auth/managers#login'
+        post   'two_factor/verify', to: 'auth/managers#verify_two_factor'
+        post   'two_factor/resend', to: 'auth/managers#resend_two_factor'
+        delete 'logout',            to: 'auth/managers#logout'
+        get    'me',                to: 'auth/managers#me'
       end
 
       # --- マネージャー向けリソース ---
