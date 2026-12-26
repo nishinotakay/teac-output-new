@@ -10,14 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_12_08_071826) do
-
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_000647) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
     t.bigint "record_id", null: false
     t.bigint "blob_id", null: false
-    t.datetime "created_at", null: false
+    t.datetime "created_at", precision: nil, null: false
     t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
@@ -30,7 +29,7 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
     t.string "service_name", null: false
     t.bigint "byte_size", null: false
     t.string "checksum", null: false
-    t.datetime "created_at", null: false
+    t.datetime "created_at", precision: nil, null: false
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
@@ -44,22 +43,22 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
     t.string "reset_password_token"
-    t.datetime "reset_password_sent_at"
-    t.datetime "remember_created_at"
+    t.datetime "reset_password_sent_at", precision: nil
+    t.datetime "remember_created_at", precision: nil
     t.integer "sign_in_count", default: 0, null: false
-    t.datetime "current_sign_in_at"
-    t.datetime "last_sign_in_at"
+    t.datetime "current_sign_in_at", precision: nil
+    t.datetime "last_sign_in_at", precision: nil
     t.string "current_sign_in_ip"
     t.string "last_sign_in_ip"
     t.string "confirmation_token"
-    t.datetime "confirmed_at"
-    t.datetime "confirmation_sent_at"
+    t.datetime "confirmed_at", precision: nil
+    t.datetime "confirmation_sent_at", precision: nil
     t.string "unconfirmed_email"
     t.integer "failed_attempts", default: 0, null: false
     t.string "unlock_token"
-    t.datetime "locked_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "locked_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.bigint "tenant_id", null: false
     t.bigint "プロアカ_id", null: false
@@ -74,8 +73,8 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
   create_table "article_categories", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "article_id", null: false
     t.bigint "category_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["article_id", "category_id"], name: "index_article_categories_on_article_id_and_category_id", unique: true
     t.index ["article_id"], name: "index_article_categories_on_article_id"
     t.index ["category_id"], name: "index_article_categories_on_category_id"
@@ -86,8 +85,8 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
     t.boolean "confirmed", default: false
     t.bigint "user_id", null: false
     t.bigint "article_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["article_id"], name: "index_article_comments_on_article_id"
     t.index ["user_id"], name: "index_article_comments_on_user_id"
   end
@@ -97,8 +96,8 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
     t.bigint "folder_id"
     t.bigint "admin_id"
     t.bigint "user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["admin_id"], name: "index_article_folders_on_admin_id"
     t.index ["article_id"], name: "index_article_folders_on_article_id_unique", unique: true
     t.index ["folder_id"], name: "index_article_folders_on_folder_id"
@@ -110,8 +109,8 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
     t.string "sub_title"
     t.text "content", null: false
     t.bigint "user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "image"
     t.bigint "admin_id"
     t.string "article_type"
@@ -124,8 +123,8 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
   create_table "categories", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.bigint "course_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "tenant_id", null: false
     t.index ["course_id", "name"], name: "index_categories_on_course_id_and_name", unique: true
     t.index ["course_id"], name: "index_categories_on_course_id"
@@ -134,8 +133,8 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
 
   create_table "charge_plans", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.integer "price", default: 0, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "quantity", default: 0, null: false
     t.integer "amount", default: 0, null: false
     t.bigint "admin_id", null: false
@@ -149,8 +148,8 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
     t.bigint "chat_room_id", null: false
     t.bigint "user_id", null: false
     t.text "content", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["chat_room_id"], name: "index_chat_messages_on_chat_room_id"
     t.index ["user_id"], name: "index_chat_messages_on_user_id"
   end
@@ -158,32 +157,32 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
   create_table "chat_room_users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "chat_room_id", null: false
     t.bigint "user_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["chat_room_id"], name: "index_chat_room_users_on_chat_room_id"
     t.index ["user_id", "chat_room_id"], name: "index_chat_room_users_on_user_id_and_chat_room_id", unique: true
     t.index ["user_id"], name: "index_chat_room_users_on_user_id"
   end
 
   create_table "chat_rooms", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "tenant_id", null: false
     t.index ["tenant_id"], name: "index_chat_rooms_on_tenant_id"
   end
 
   create_table "courses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "tenant_id", null: false
     t.index ["tenant_id"], name: "index_courses_on_tenant_id"
   end
 
   create_table "folders", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "user_id"
     t.bigint "admin_id"
     t.index ["admin_id"], name: "index_folders_on_admin_id"
@@ -195,14 +194,14 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
     t.string "subject", null: false
     t.text "content", null: false
     t.bigint "user_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "hidden", default: false, null: false
     t.bigint "tenant_id", null: false
     t.integer "status", default: 0, null: false
-    t.datetime "last_message_at", precision: 6, null: false
-    t.datetime "user_read_at", precision: 6
-    t.datetime "admin_read_at", precision: 6
+    t.datetime "last_message_at", null: false
+    t.datetime "user_read_at"
+    t.datetime "admin_read_at"
     t.index ["tenant_id", "last_message_at"], name: "index_inquiries_on_tenant_id_and_last_message_at"
     t.index ["user_id"], name: "index_inquiries_on_user_id"
   end
@@ -212,15 +211,15 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
     t.string "sender_type", null: false
     t.bigint "sender_id", null: false
     t.text "content", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["inquiry_id", "id"], name: "index_inquiry_messages_on_inquiry_id_and_id"
     t.index ["sender_type", "sender_id"], name: "index_inquiry_messages_on_sender"
   end
 
   create_table "learnings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "completed", default: false
     t.integer "learner_id"
     t.integer "learned_article_id", null: false
@@ -231,33 +230,49 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
   create_table "likes", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "article_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "post_id"
     t.bigint "tweet_id"
     t.index ["tweet_id"], name: "index_likes_on_tweet_id"
+  end
+
+  create_table "login_passcodes", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "authenticatable_type", null: false
+    t.bigint "authenticatable_id", null: false
+    t.string "challenge_token_digest", null: false
+    t.string "passcode_digest", null: false
+    t.datetime "expires_at", null: false
+    t.integer "failed_attempts", default: 0, null: false
+    t.datetime "last_sent_at", null: false
+    t.integer "sent_count", default: 0, null: false
+    t.datetime "used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["authenticatable_type", "authenticatable_id"], name: "index_login_passcodes_on_authenticatable"
+    t.index ["challenge_token_digest"], name: "index_login_passcodes_on_challenge_token_digest", unique: true
   end
 
   create_table "managers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
     t.string "reset_password_token"
-    t.datetime "reset_password_sent_at"
-    t.datetime "remember_created_at"
+    t.datetime "reset_password_sent_at", precision: nil
+    t.datetime "remember_created_at", precision: nil
     t.integer "sign_in_count", default: 0, null: false
-    t.datetime "current_sign_in_at"
-    t.datetime "last_sign_in_at"
+    t.datetime "current_sign_in_at", precision: nil
+    t.datetime "last_sign_in_at", precision: nil
     t.string "current_sign_in_ip"
     t.string "last_sign_in_ip"
     t.string "confirmation_token"
-    t.datetime "confirmed_at"
-    t.datetime "confirmation_sent_at"
+    t.datetime "confirmed_at", precision: nil
+    t.datetime "confirmation_sent_at", precision: nil
     t.string "unconfirmed_email"
     t.integer "failed_attempts", default: 0, null: false
     t.string "unlock_token"
-    t.datetime "locked_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "locked_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.index ["confirmation_token"], name: "index_managers_on_confirmation_token", unique: true
     t.index ["email"], name: "index_managers_on_email", unique: true
@@ -270,8 +285,8 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
     t.boolean "confirmed", default: false
     t.bigint "user_id", null: false
     t.bigint "post_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["post_id"], name: "index_post_comments_on_post_id"
     t.index ["user_id"], name: "index_post_comments_on_user_id"
   end
@@ -281,8 +296,8 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
     t.text "body"
     t.string "youtube_url"
     t.bigint "user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "admin_id"
     t.index ["admin_id"], name: "index_posts_on_admin_id"
     t.index ["user_id"], name: "index_posts_on_user_id"
@@ -290,15 +305,15 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
 
   create_table "proakas", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", limit: 20, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "profiles", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.integer "learning_history"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.date "learning_start"
     t.date "birthday"
     t.integer "gender"
@@ -310,8 +325,8 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
   create_table "relationships", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.integer "follower_id", null: false
     t.integer "followed_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["followed_id"], name: "index_relationships_on_followed_id"
     t.index ["follower_id", "followed_id"], name: "index_relationships_on_follower_id_and_followed_id", unique: true
   end
@@ -319,8 +334,8 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
   create_table "stocks", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "article_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["article_id"], name: "index_stocks_on_article_id"
     t.index ["user_id", "article_id"], name: "index_stocks_on_user_id_and_article_id", unique: true
     t.index ["user_id"], name: "index_stocks_on_user_id"
@@ -328,16 +343,16 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
 
   create_table "tenants", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", limit: 20, null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "tweet_comments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "content"
     t.bigint "user_id", null: false
     t.bigint "tweet_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "confirmed", default: false
     t.integer "recipient_id", null: false
     t.index ["tweet_id"], name: "index_tweet_comments_on_tweet_id"
@@ -347,8 +362,8 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
   create_table "tweets", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "post", null: false
     t.bigint "user_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "tenant_id", null: false
     t.index ["tenant_id"], name: "index_tweets_on_tenant_id"
     t.index ["user_id"], name: "index_tweets_on_user_id"
@@ -358,22 +373,22 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
     t.string "reset_password_token"
-    t.datetime "reset_password_sent_at"
-    t.datetime "remember_created_at"
+    t.datetime "reset_password_sent_at", precision: nil
+    t.datetime "remember_created_at", precision: nil
     t.integer "sign_in_count", default: 0, null: false
-    t.datetime "current_sign_in_at"
-    t.datetime "last_sign_in_at"
+    t.datetime "current_sign_in_at", precision: nil
+    t.datetime "last_sign_in_at", precision: nil
     t.string "current_sign_in_ip"
     t.string "last_sign_in_ip"
     t.string "confirmation_token"
-    t.datetime "confirmed_at"
-    t.datetime "confirmation_sent_at"
+    t.datetime "confirmed_at", precision: nil
+    t.datetime "confirmation_sent_at", precision: nil
     t.string "unconfirmed_email"
     t.integer "failed_attempts", default: 0, null: false
     t.string "unlock_token"
-    t.datetime "locked_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "locked_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "name"
     t.integer "age"
     t.integer "gender"
@@ -384,7 +399,7 @@ ActiveRecord::Schema.define(version: 2026_12_08_071826) do
     t.string "stripe_customer_id"
     t.bigint "tenant_id", null: false
     t.bigint "プロアカ_id", null: false
-    t.datetime "cancelled_at"
+    t.datetime "cancelled_at", precision: nil
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true

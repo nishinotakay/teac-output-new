@@ -1,5 +1,7 @@
 class Api::V1::Auth::UsersController < Api::V1::BaseController
-  skip_before_action :authenticate!, only: %i[signup login google_login]
+  include TwoFactorLogin
+
+  skip_before_action :authenticate!, only: %i[signup login google_login verify_two_factor resend_two_factor]
 
   # POST /api/v1/auth/signup
   def signup
@@ -19,14 +21,20 @@ class Api::V1::Auth::UsersController < Api::V1::BaseController
   # POST /api/v1/auth/login
   def login
     user = User.find_by(email: params[:email]&.downcase, tenant_id: params[:tenant_id])
-    if user&.valid_password?(params[:password])
-      return render json: { error: 'このアカウントは解約されています' }, status: :forbidden if user.cancelled?
+    return render json: { error: 'メールアドレスまたはパスワードが違います' }, status: :unauthorized unless user&.valid_password?(params[:password])
+    return render json: { error: 'このアカウントは解約されています' }, status: :forbidden if user.cancelled?
 
-      token = JwtHelper.encode(id: user.id, role: 'user')
-      render json: { token: token, user: user_json(user) }
-    else
-      render json: { error: 'メールアドレスまたはパスワードが違います' }, status: :unauthorized
-    end
+    two_factor_enabled? ? start_two_factor(user) : render_login_success(user)
+  end
+
+  # POST /api/v1/auth/two_factor/verify
+  def verify_two_factor
+    verify_two_factor_for('User')
+  end
+
+  # POST /api/v1/auth/two_factor/resend
+  def resend_two_factor
+    resend_two_factor_for('User')
   end
 
   # POST /api/v1/auth/google/login
@@ -57,6 +65,12 @@ class Api::V1::Auth::UsersController < Api::V1::BaseController
   end
 
   private
+
+  def render_login_success(user)
+    return render json: { error: 'このアカウントは解約されています' }, status: :forbidden if user.cancelled?
+
+    render json: { token: JwtHelper.encode(id: user.id, role: 'user'), user: user_json(user) }
+  end
 
   def save_user_with_profile(user)
     User.transaction do
