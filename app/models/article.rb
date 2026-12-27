@@ -58,7 +58,7 @@ class Article < ApplicationRecord
     finish = Time.zone.parse(filter[:finish].presence || Date.current.to_s).end_of_day
     
     left_joins(:user, :admin)
-      .includes(:admin, :user, :article_comments)
+      .includes(:admin, :user, :article_comments, :likes)
       .where(['title LIKE ? AND sub_title LIKE ? AND content LIKE ? AND (articles.article_type != ? OR articles.article_type IS NULL)',
               "%#{filter[:title]}%", "%#{filter[:subtitle]}%", "%#{filter[:content]}%", 'e-learning'])
       .where('articles.created_at BETWEEN ? AND ?', start, finish)
