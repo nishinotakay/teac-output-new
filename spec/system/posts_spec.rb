@@ -17,7 +17,7 @@ RSpec.describe 'Posts', type: :system do
         fill_in 'post_youtube_url', with: 'https://www.youtube.com/watch?v=AgeJhUvEezo'
         click_button '登録する'
         expect(page).to have_content '動画を投稿しました'
-        expect(page).to have_current_path users_post_path(user), ignore_query: true
+        expect(page).to have_current_path users_post_path(Post.last), ignore_query: true
         expect(page).to have_content 'Rspec'
         expect(page).to have_content 'Rspecに関する動画です。'
       end
@@ -43,7 +43,7 @@ RSpec.describe 'Posts', type: :system do
       it '更新に成功する' do
         visit users_posts_path
         click_button '︙'
-        find('.dropdown-menu li:contains("編集") a.nav-link').click
+        within('.card', text: 'Ruby') { click_link '編集' }
         fill_in 'post_title', with: 'Rails'
         fill_in 'post_text', with: 'Rails初心者向け'
         fill_in 'post_youtube_url', with: 'https://www.youtube.com/watch?v=AgeJhUvEezo'
@@ -59,7 +59,7 @@ RSpec.describe 'Posts', type: :system do
       it '更新に失敗する' do
         visit users_posts_path
         click_button '︙'
-        find('.dropdown-menu li:contains("編集") a.nav-link').click
+        within('.card', text: 'Ruby') { click_link '編集' }
         fill_in 'post_title', with: 'Rails'
         fill_in 'post_text', with: ''
         fill_in 'post_youtube_url', with: 'https://www.youtube.com/watch?v=AgeJhUvEezo'
@@ -78,12 +78,12 @@ RSpec.describe 'Posts', type: :system do
 
       it '編集できないこと' do
         visit users_posts_path
-        # 一番上の「︙」ボタンをクリック
-        find('tbody tr:first-child td button.btn').click
-        # 一番上ドロップダウンメニュー内で「閲覧」のみが表示されていることを確認
-        expect(page).to have_selector('tbody tr:first-child td ul.dropdown-menu li a.nav-link', text: '閲覧')
-        expect(page).not_to have_selector('tbody tr:first-child td ul.dropdown-menu li .nav-link', text: '編集')
-        expect(page).not_to have_selector('tbody tr:first-child td ul.dropdown-menu li .nav-link', text: '削除')
+        within('.card', text: 'SQL') do
+          click_button '︙'
+          expect(page).to have_link '閲覧'
+          expect(page).not_to have_link '編集'
+          expect(page).not_to have_link '削除'
+        end
       end
     end
   end
@@ -105,69 +105,79 @@ RSpec.describe 'Posts', type: :system do
     context '並べ替えをする場合' do
       it '投稿日の古い順に並び替えができること' do
         visit users_posts_path
-        find('.btn-success.sort-modal-btn', visible: :all).click # 並べ替えボタンが非表示要素になっているため'click_on'並べ替え'が使えない
+        click_button '並べ替え'
         select '古い順', from: 'sort-select'
-        find('.btn-primary.submit-btn', visible: :all, match: :first).click
-        expect(page).to have_selector('.post-title:first-child', text: 'Ruby')
+        click_button '並べ替える'
+        expect(page).to have_current_path(/order=ASC/)
+        expect(page).to have_css('.card-title', count: 3)
+        expect(all('.card-title').map(&:text)).to eq %w[Ruby SQL JS]
       end
 
       it '投稿日の新しい順に並び替えができること' do
         visit users_posts_path
-        find('.btn-success.sort-modal-btn', visible: :all).click # 並べ替えボタンが非表示要素になっているため'click_on'並べ替え'が使えない
+        click_button '並べ替え'
         select '新しい順', from: 'sort-select'
-        find('.btn-primary.submit-btn', visible: :all, match: :first).click
-        expect(page).to have_selector('.post-title:first-child', text: 'JS')
+        click_button '並べ替える'
+        expect(page).to have_current_path(/order=DESC/)
+        expect(page).to have_css('.card-title', count: 3)
+        expect(all('.card-title').map(&:text)).to eq %w[JS SQL Ruby]
       end
     end
 
     context '絞り込み検索をする場合' do
       it '投稿者名で絞り込みができること' do
         visit users_posts_path
-        find('.btn-success.filter-modal-btn', visible: :all).click
+        click_button '絞り込み検索'
         fill_in 'input-author', with: '鈴木一郎'
-        find('.btn-primary.submit-btn', visible: :all, match: :first).click
-        expect(page).to have_content('Ruby')
-        expect(page).to have_content('JS')
+        click_button '検索する'
+        expect(page).to have_css('.card-title', count: 2)
+        expect(page).to have_css('.card-title', text: 'Ruby')
+        expect(page).to have_css('.card-title', text: 'JS')
       end
 
       it 'タイトルで絞り込みができること' do
         visit users_posts_path
-        find('.btn-success.filter-modal-btn', visible: :all).click
+        click_button '絞り込み検索'
         fill_in 'input-title', with: 'SQL'
-        find('.btn-primary.submit-btn', visible: :all, match: :first).click
-        expect(page).to have_content('SQL')
-        expect(page).to have_content('SQLについての動画です')
+        click_button '検索する'
+        expect(page).to have_css('.card-title', count: 1)
+        expect(page).to have_css('.card-title', text: 'SQL')
       end
 
       it '投稿日で絞り込みができること' do
         visit users_posts_path
-        find('.btn-success.filter-modal-btn', visible: :all).click
-        fill_in 'input-start', with: '2023, 11, 10'
-        fill_in 'input-finish', with: '2023, 11, 11'
-        find('.btn-primary.submit-btn', visible: :all, match: :first).click
-        expect(page).to have_content('Ruby')
-        expect(page).to have_content('SQL')
+        click_button '絞り込み検索'
+        fill_in 'input-start', with: Date.new(2023, 11, 10)
+        fill_in 'input-finish', with: Date.new(2023, 11, 11)
+        click_button '検索する'
+        expect(page).to have_css('.card-title', count: 2)
+        expect(page).to have_css('.card-title', text: 'Ruby')
+        expect(page).to have_css('.card-title', text: 'SQL')
       end
     end
   end
 
   describe '動画投稿削除' do
-    let(:user) { create(:user) }
     let(:admin) { create(:admin) }
     let!(:my_post) { create(:post, title: 'Ruby', body: 'Rubyについての動画です', youtube_url: 'https://www.youtube.com/watch?v=AgeJhUvEezo', created_at: DateTime.new(2023, 11, 10), user: user) }
     let!(:admin_post) { create(:post, title: 'SQL', body: 'SQLについての動画です', youtube_url: 'https://www.youtube.com/watch?v=AgeJhUvEezo', created_at: DateTime.new(2023, 11, 11), admin: admin) }
 
     it '自分の投稿を削除できること' do
       visit users_posts_path
-      find('tbody tr:nth-child(2) td button.btn-menu').click
-      find('.dropdown-menu li:contains("削除") a.nav-link').click
-      expect(page).not_to have_content('Ruby')
+      within('.card', text: 'Ruby') do
+        click_button '︙'
+        accept_confirm { click_link '削除' }
+      end
+      expect(page).to have_no_css('.card-title', text: 'Ruby')
+      expect(Post.exists?(my_post.id)).to be false
     end
 
-    it '他人の投稿を削除できないこと ' do
+    it '他人の投稿を削除できないこと' do
       visit users_posts_path
-      find('tbody tr:first-child td button.btn-menu').click
-      expect(page).not_to have_selector('tbody tr:first-child td ul.dropdown-menu li .nav-link', text: '削除')
+      within('.card', text: 'SQL') do
+        click_button '︙'
+        expect(page).not_to have_link '削除'
+      end
     end
   end
 end
