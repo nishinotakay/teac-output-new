@@ -2259,8 +2259,8 @@ RSpec.describe 'Articles', type: :system do
       fill_in 'article[sub_title]', with: 'sub_title'
       fill_in 'article[content]', with: 'content'
       click_button '投稿'
-      expect(page).to have_current_path users_article_path(Article.last), ignore_query: true
       expect(page).to have_content '記事を作成しました。'
+      expect(page).to have_current_path users_article_path(Article.last), ignore_query: true
     end
 
     it 'failure' do
