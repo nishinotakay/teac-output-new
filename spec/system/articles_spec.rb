@@ -2281,7 +2281,7 @@ RSpec.describe 'Articles', type: :system do
       expect(page).to have_content '記事を編集しました。'
       article.reload
       expect(page).to have_current_path users_article_path(article), ignore_query: true
-      expect(page).to have_content article.title      expect(page).to have_content article.title
+      expect(page).to have_content article.title
 
       expect(page).not_to have_content prev_article_title
     end
