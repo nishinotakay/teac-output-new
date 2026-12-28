@@ -2278,10 +2278,10 @@ RSpec.describe 'Articles', type: :system do
       fill_in 'article[sub_title]', with: 'さぶたいとる'
       fill_in 'article[content]', with: 'こんてんつ'
       click_button '更新'
+      expect(page).to have_content '記事を編集しました。'
       article.reload
       expect(page).to have_current_path users_article_path(article), ignore_query: true
-      expect(page).to have_content '記事を編集しました。'
-      expect(page).to have_content article.title
+      expect(page).to have_content article.title      expect(page).to have_content article.title
 
       expect(page).not_to have_content prev_article_title
     end
