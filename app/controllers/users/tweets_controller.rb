@@ -7,8 +7,7 @@ module Users
     before_action :set_tweet, only: %i[show edit update destroy]
     # 投稿をしたユーザーでないと編集・削除できない
     before_action :correct_tweet_user, only: %i[edit update destroy]
-    skip_before_action :authenticate_user!, if: -> { action_name == 'show' && admin_signed_in? }
-
+    skip_before_action :authenticate_user!, if: -> { %w[show index_user].include?(action_name) && admin_signed_in? }
     def index
       fetch_tweets_and_images
     end
