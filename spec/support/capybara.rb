@@ -1,5 +1,7 @@
 Capybara.default_driver    = :selenium_chrome
 Capybara.javascript_driver = :selenium_chrome
+# モーダルの表示アニメーション中に入力すると文字が欠け、結果が毎回変わるため
+Capybara.disable_animation = true
 
 Capybara.register_driver :selenium_chrome do |app|
   options = ::Selenium::WebDriver::Chrome::Options.new

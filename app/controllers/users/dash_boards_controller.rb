@@ -1,6 +1,6 @@
 module Users
   class DashBoardsController < Users::Base
-    skip_before_action :authenticate_user!, only: %i[index], if: :admin_signed_in?
+    skip_before_action :authenticate_user!, if: -> { action_name == 'index' && admin_signed_in? }
     
     def index
       filter = {

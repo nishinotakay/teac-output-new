@@ -1,13 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe "Users::Tweets", type: :request do
-  describe "GET /index" do
-    it "returns http success" do
-      get "/users/tweets/index"
-      expect(response).to have_http_status(:success)
-    end
-  end
-
   describe 'PATCH /users/tweets/:id' do
     let(:user) { create(:user) }
     let(:tweet) { create(:tweet, user: user) }

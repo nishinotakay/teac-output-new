@@ -3,7 +3,7 @@ module Users
     before_action :authenticate_user!, only: %i[show index new create edit update destroy index_user]
     before_action :set_post, only: %i[show edit update destroy]
     before_action :prevent_url, only: %i[edit update destroy]
-    skip_before_action :authenticate_user!, only: %i[show], if: :admin_signed_in?
+    skip_before_action :authenticate_user!, if: -> { %w[show index_user].include?(action_name) && admin_signed_in? }
 
     def index
       @posts = Post.includes(:likes, :post_comments).filtered_and_ordered_posts(params, params[:page], 30)

@@ -6,7 +6,7 @@ module Users
     before_action :check_article_owner, only: %i[edit update destroy]
     before_action :set_article, except: %i[index show new create image]
     before_action :set_dashboard, only: %i[show new create edit update destroy]
-    skip_before_action :authenticate_user!, only: %i[show], if: :admin_signed_in?
+    skip_before_action :authenticate_user!, if: -> { action_name == 'show' && admin_signed_in? }
 
     def index
       filter = {

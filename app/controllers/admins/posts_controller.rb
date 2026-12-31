@@ -40,6 +40,7 @@ module Admins
       if @post.save
         redirect_to admins_post_path(@post), flash: { success: '動画を投稿しました' }
       else
+        flash.now[:error] = @post.errors.full_messages
         render :new
       end
     end
